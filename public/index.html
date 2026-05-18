@@ -89,8 +89,10 @@
     .card-warning { font-size: 10px; color: #d1242f; background: #ffebe9; padding: 3px 6px; border-radius: 4px; margin-top: 6px; display: inline-block; }
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
     .modal-overlay.active { display: flex; }
-    .modal { background: #fff; border: 1px solid #d1d9e0; border-radius: 12px; padding: 24px; width: 520px; max-width: 90vw; max-height: 90vh; overflow-y: auto; }
+    .modal { background: #fff; border: 1px solid #d1d9e0; border-radius: 12px; padding: 24px; width: 520px; max-width: 90vw; max-height: 90vh; overflow-y: auto; position: relative; }
     .modal h2 { font-size: 18px; margin-bottom: 16px; color: #1f2328; }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 20px; color: #57606a; cursor: pointer; line-height: 1; padding: 4px; }
+    .modal-close:hover { color: #1f2328; }
     .modal h3 { font-size: 14px; margin-bottom: 8px; color: #1f2328; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 13px; color: #57606a; margin-bottom: 4px; }
@@ -162,6 +164,7 @@
   <!-- Edit/Add Modal -->
   <div class="modal-overlay" id="modal-overlay">
     <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
       <h2 id="modal-title">Add Project</h2>
       <div class="form-group">
         <label>Project Title</label>
@@ -239,7 +242,6 @@
       </div>
 
       <div class="modal-actions">
-        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
         <button class="btn btn-danger" id="delete-btn" style="display:none" onclick="deleteProject()">Delete</button>
         <button class="btn btn-primary" id="save-btn" onclick="saveProject()">Save</button>
       </div>
@@ -476,8 +478,9 @@
       // If the last entry is from today, overwrite it; otherwise append
       if (updates.length > 0 && updates[updates.length - 1].date === today) {
         updates[updates.length - 1].comment = comment;
+        updates[updates.length - 1].percent = pct;
       } else {
-        updates.push({ date: today, comment });
+        updates.push({ date: today, comment, percent: pct });
       }
 
       await fetch(`${API}/api/projects/${editingId}`, {
@@ -528,7 +531,7 @@
       const entries = [...p.dailyUpdates].reverse();
       document.getElementById('history-content').innerHTML = entries.map(u => `
         <div class="history-entry">
-          <div class="history-date">${formatDateShort(u.date)}</div>
+          <div class="history-date">${formatDateShort(u.date)}${u.percent != null ? ` — ${u.percent}%` : ''}</div>
           <div class="history-text">${esc(u.comment)}</div>
         </div>
       `).join('');
