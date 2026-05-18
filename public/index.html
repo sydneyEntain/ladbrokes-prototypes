@@ -591,6 +591,12 @@
 
     document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
     document.getElementById('f-new-subtask').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSubtask(); } });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('history-overlay').classList.contains('active')) { closeHistory(); }
+        else if (document.getElementById('modal-overlay').classList.contains('active')) { closeModal(); }
+      }
+    });
   </script>
 </body>
 </html>
