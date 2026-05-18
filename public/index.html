@@ -355,7 +355,12 @@
             cellProjects = projects.filter(p => p.designer === designer && p.lane === row.key && p.status !== 'complete');
           }
           const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3, none: 4 };
-          cellProjects.sort((a, b) => (priorityOrder[a.priority || 'none'] || 4) - (priorityOrder[b.priority || 'none'] || 4));
+          const statusOrder = { in_review: 0, in_progress: 1, not_started: 2 };
+          cellProjects.sort((a, b) => {
+            const sa = statusOrder[a.status] ?? 3, sb = statusOrder[b.status] ?? 3;
+            if (sa !== sb) return sa - sb;
+            return (priorityOrder[a.priority || 'none'] || 4) - (priorityOrder[b.priority || 'none'] || 4);
+          });
 
           html += `<div class="grid-cell row-${row.key}">`;
           if (cellProjects.length === 0) {
