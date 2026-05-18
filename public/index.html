@@ -12,7 +12,6 @@
       color: #1f2328;
       min-height: 100vh;
     }
-    /* Login */
     #login-screen {
       display: flex; align-items: center; justify-content: center;
       min-height: 100vh; flex-direction: column; gap: 16px;
@@ -27,148 +26,115 @@
     }
     #login-screen button:hover { background: #1a7f37; }
     #login-error { color: #d1242f; font-size: 13px; }
-
-    /* Header */
     header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 16px 24px; border-bottom: 1px solid #d1d9e0; background: #fff;
     }
     header h1 { font-size: 20px; font-weight: 600; color: #1f2328; }
     .header-right { display: flex; align-items: center; gap: 12px; }
-    .user-badge {
-      background: #eef1f5; padding: 6px 12px; border-radius: 20px; font-size: 13px; color: #57606a;
-    }
-    .btn {
-      padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer;
-      font-size: 13px; font-weight: 500;
-    }
+    .user-badge { background: #eef1f5; padding: 6px 12px; border-radius: 20px; font-size: 13px; color: #57606a; }
+    .btn { padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 500; }
     .btn-primary { background: #1f883d; color: #fff; }
     .btn-primary:hover { background: #1a7f37; }
     .btn-danger { background: #d1242f; color: #fff; }
     .btn-danger:hover { background: #b91c1c; }
     .btn-secondary { background: #eef1f5; color: #1f2328; border: 1px solid #d1d9e0; }
     .btn-secondary:hover { background: #d1d9e0; }
-
-    /* Grid layout: rows = time horizons, columns = designers */
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
     .grid-wrapper { padding: 24px; overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 70px); }
     .grid-table {
-      display: grid;
-      grid-template-columns: 100px repeat(5, 1fr);
-      gap: 1px;
-      background: #d1d9e0;
-      border-radius: 10px;
-      overflow: hidden;
-      min-width: 900px;
+      display: grid; grid-template-columns: 100px repeat(5, 1fr);
+      gap: 1px; background: #d1d9e0; border-radius: 10px; overflow: hidden; min-width: 900px;
     }
     .grid-header {
-      background: #eef1f5; padding: 14px 12px;
-      font-size: 13px; font-weight: 600; text-align: center;
-      text-transform: uppercase; letter-spacing: 0.5px; color: #1f2328;
+      background: #eef1f5; padding: 14px 12px; font-size: 13px; font-weight: 600;
+      text-align: center; text-transform: uppercase; letter-spacing: 0.5px; color: #1f2328;
       position: sticky; top: 0; z-index: 10;
     }
     .grid-header.designer-col { color: #0969da; }
-    .grid-header.row-label {
-      display: flex; align-items: center; justify-content: center;
-      writing-mode: horizontal-tb; color: #57606a;
-    }
-    .grid-cell {
-      background: #fff; padding: 10px; min-height: 120px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
+    .grid-header.row-label { display: flex; align-items: center; justify-content: center; color: #57606a; }
+    .grid-cell { background: #fff; padding: 10px; min-height: 120px; display: flex; flex-direction: column; gap: 8px; }
     .grid-cell.row-now { background: #eff8ff; }
     .grid-cell.row-next { background: #fff9e6; }
     .grid-cell.row-later { background: #f6f8fa; }
     .grid-cell.row-done { background: #effbf2; }
-
-    /* Cards */
-    .card {
-      background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 8px;
-      padding: 12px; cursor: pointer; transition: border-color 0.15s;
-    }
+    .card { background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 8px; padding: 12px; cursor: pointer; transition: border-color 0.15s; }
     .card:hover { border-color: #0969da; }
     .card-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #1f2328; }
     .card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .card-status {
-      font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.3px;
-    }
+    .card-status { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
     .status-not_started { background: #eef1f5; color: #57606a; }
     .status-in_progress { background: #ddf4ff; color: #0969da; }
     .status-in_review { background: #fff8c5; color: #9a6700; }
     .status-complete { background: #dafbe1; color: #1a7f37; }
-    .card-priority {
-      font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.3px;
-    }
+    .card-priority { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
     .priority-urgent { background: #ffebe9; color: #d1242f; }
     .priority-high { background: #fff1e5; color: #bc4c00; }
     .priority-medium { background: #fff8c5; color: #9a6700; }
     .priority-low { background: #eef1f5; color: #57606a; }
     .card-eta { font-size: 11px; color: #57606a; }
     .card-jira { font-size: 10px; color: #0969da; text-decoration: none; }
-    .card-remaining {
-      font-size: 11px; color: #57606a; margin-top: 6px;
-      border-top: 1px solid #d1d9e0; padding-top: 6px;
-    }
-    .card-subtasks {
-      margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px;
-    }
-    .subtask {
-      font-size: 11px; color: #1f2328; padding: 2px 0;
-    }
+    .card-progress { font-size: 11px; color: #1f2328; margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; }
+    .card-progress .pct { font-weight: 600; color: #0969da; }
+    .card-progress .update-date { color: #57606a; font-size: 10px; margin-left: 6px; }
+    .card-progress .update-text { color: #57606a; margin-top: 3px; }
+    .card-history-link { font-size: 10px; color: #0969da; cursor: pointer; margin-top: 3px; display: inline-block; }
+    .card-history-link:hover { text-decoration: underline; }
+    .card-subtasks { margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; }
+    .subtask { font-size: 11px; color: #1f2328; padding: 2px 0; }
     .subtask.done { color: #57606a; text-decoration: line-through; }
     .subtask-check { margin-right: 4px; }
+    .card-remaining { font-size: 11px; color: #57606a; margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; }
     .empty-cell { color: #8c959f; font-size: 12px; text-align: center; padding: 20px 0; }
-
-    /* Modal */
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-      z-index: 100; align-items: center; justify-content: center;
-    }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
     .modal-overlay.active { display: flex; }
-    .modal {
-      background: #fff; border: 1px solid #d1d9e0; border-radius: 12px;
-      padding: 24px; width: 480px; max-width: 90vw; max-height: 90vh; overflow-y: auto;
-    }
+    .modal { background: #fff; border: 1px solid #d1d9e0; border-radius: 12px; padding: 24px; width: 520px; max-width: 90vw; max-height: 90vh; overflow-y: auto; }
     .modal h2 { font-size: 18px; margin-bottom: 16px; color: #1f2328; }
+    .modal h3 { font-size: 14px; margin-bottom: 8px; color: #1f2328; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 13px; color: #57606a; margin-bottom: 4px; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #d1d9e0;
-      background: #fff; color: #1f2328; font-size: 14px;
+      width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #d1d9e0; background: #fff; color: #1f2328; font-size: 14px;
     }
+    .form-group input[type="checkbox"] { width: auto; padding: 0; }
     .form-group textarea { resize: vertical; min-height: 60px; }
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
-
+    /* Subtask list in modal */
+    .subtask-list { border: 1px solid #d1d9e0; border-radius: 6px; }
+    .subtask-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #eef1f5; }
+    .subtask-item:last-child { border-bottom: none; }
+    .subtask-item input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex-shrink: 0; cursor: pointer; padding: 0; }
+    .subtask-item span { flex: 1; font-size: 13px; line-height: 1.4; }
+    .subtask-item span.done { text-decoration: line-through; color: #57606a; }
+    .subtask-item button { background: none; border: none; color: #d1242f; cursor: pointer; font-size: 14px; padding: 0 4px; flex-shrink: 0; }
+    .subtask-add { display: flex; gap: 8px; margin-top: 8px; }
+    .subtask-add input { flex: 1; padding: 7px 10px; border-radius: 6px; border: 1px solid #d1d9e0; font-size: 13px; }
+    .subtask-add button { padding: 7px 12px; }
+    /* Daily update section in modal */
+    .daily-update-section { background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+    .daily-update-section label { font-size: 13px; color: #57606a; margin-bottom: 4px; display: block; }
+    .pct-input { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .pct-input input { width: 70px; text-align: center; }
+    .pct-input span { font-size: 13px; color: #57606a; }
+    /* History modal */
+    .history-entry { padding: 10px 0; border-bottom: 1px solid #eef1f5; }
+    .history-entry:last-child { border-bottom: none; }
+    .history-date { font-size: 11px; color: #57606a; font-weight: 600; }
+    .history-text { font-size: 13px; color: #1f2328; margin-top: 3px; }
     /* Settings panel */
-    #settings-panel {
-      display: none; position: fixed; right: 0; top: 0; bottom: 0;
-      width: 320px; background: #fff; border-left: 1px solid #d1d9e0;
-      padding: 24px; z-index: 90; overflow-y: auto;
-    }
+    #settings-panel { display: none; position: fixed; right: 0; top: 0; bottom: 0; width: 320px; background: #fff; border-left: 1px solid #d1d9e0; padding: 24px; z-index: 90; overflow-y: auto; }
     #settings-panel.active { display: block; }
     #settings-panel h2 { margin-bottom: 16px; color: #1f2328; }
-    .setting-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0; border-bottom: 1px solid #eef1f5;
-    }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eef1f5; }
     .setting-row span { font-size: 14px; color: #1f2328; }
-    .toggle {
-      position: relative; width: 40px; height: 22px; background: #d1d9e0;
-      border-radius: 11px; cursor: pointer; transition: background 0.2s;
-    }
+    .toggle { position: relative; width: 40px; height: 22px; background: #d1d9e0; border-radius: 11px; cursor: pointer; transition: background 0.2s; }
     .toggle.on { background: #1f883d; }
-    .toggle::after {
-      content: ''; position: absolute; top: 3px; left: 3px;
-      width: 16px; height: 16px; background: #fff; border-radius: 50%;
-      transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-    }
+    .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
     .toggle.on::after { transform: translateX(18px); }
   </style>
 </head>
 <body>
 
-  <!-- Login Screen -->
   <div id="login-screen">
     <h1>Player Journeys Tracker</h1>
     <input type="text" id="login-user" placeholder="Username" autocomplete="off">
@@ -177,7 +143,6 @@
     <div id="login-error"></div>
   </div>
 
-  <!-- Dashboard -->
   <div id="dashboard" style="display:none;">
     <header>
       <h1>Player Journeys — Project Tracker</h1>
@@ -188,15 +153,12 @@
         <button class="btn btn-secondary" onclick="doLogout()">Logout</button>
       </div>
     </header>
-
     <div class="grid-wrapper">
-      <div class="grid-table" id="grid-table">
-        <!-- Rendered by JS -->
-      </div>
+      <div class="grid-table" id="grid-table"></div>
     </div>
   </div>
 
-  <!-- Project Modal -->
+  <!-- Edit/Add Modal -->
   <div class="modal-overlay" id="modal-overlay">
     <div class="modal">
       <h2 id="modal-title">Add Project</h2>
@@ -253,14 +215,28 @@
         <label>Remaining Work / Blockers</label>
         <textarea id="f-remaining" placeholder="What's left to do?"></textarea>
       </div>
+
+      <!-- Daily Update -->
+      <div class="daily-update-section" id="daily-update-section" style="display:none;">
+        <label>Daily Update</label>
+        <div class="pct-input">
+          <input type="number" id="f-pct" min="0" max="100" placeholder="0">
+          <span>% complete</span>
+        </div>
+        <textarea id="f-daily-comment" placeholder="What did you accomplish today?" style="width:100%;padding:8px 12px;border-radius:6px;border:1px solid #d1d9e0;font-size:13px;min-height:50px;resize:vertical;"></textarea>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="submitDailyUpdate()">Add Update</button>
+      </div>
+
+      <!-- Subtasks -->
       <div class="form-group">
         <label>Subtasks</label>
-        <div id="f-subtasks"></div>
-        <div style="display:flex;gap:6px;margin-top:6px;">
-          <input type="text" id="f-new-subtask" placeholder="Add a subtask..." style="flex:1;">
+        <div class="subtask-list" id="f-subtasks"></div>
+        <div class="subtask-add">
+          <input type="text" id="f-new-subtask" placeholder="Add a subtask...">
           <button type="button" class="btn btn-secondary" onclick="addSubtask()">+</button>
         </div>
       </div>
+
       <div class="modal-actions">
         <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
         <button class="btn btn-danger" id="delete-btn" style="display:none" onclick="deleteProject()">Delete</button>
@@ -269,22 +245,24 @@
     </div>
   </div>
 
+  <!-- History Modal -->
+  <div class="modal-overlay" id="history-overlay">
+    <div class="modal">
+      <h2 id="history-title">Update History</h2>
+      <div id="history-content"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeHistory()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Panel -->
   <div id="settings-panel">
     <h2>Team Permissions</h2>
     <p style="font-size:13px;color:#57606a;margin-bottom:16px;">Toggle to allow designers to edit their own projects.</p>
-    <div class="setting-row">
-      <span>Rohith</span>
-      <div class="toggle" data-user="rohith" onclick="toggleRole(this)"></div>
-    </div>
-    <div class="setting-row">
-      <span>Sai</span>
-      <div class="toggle" data-user="sai" onclick="toggleRole(this)"></div>
-    </div>
-    <div class="setting-row">
-      <span>Nitin</span>
-      <div class="toggle" data-user="nitin" onclick="toggleRole(this)"></div>
-    </div>
+    <div class="setting-row"><span>Rohith</span><div class="toggle" data-user="rohith" onclick="toggleRole(this)"></div></div>
+    <div class="setting-row"><span>Sai</span><div class="toggle" data-user="sai" onclick="toggleRole(this)"></div></div>
+    <div class="setting-row"><span>Nitin</span><div class="toggle" data-user="nitin" onclick="toggleRole(this)"></div></div>
     <br>
     <button class="btn btn-secondary" onclick="toggleSettings()">Close</button>
   </div>
@@ -309,8 +287,7 @@
       const password = document.getElementById('login-pass').value;
       try {
         const res = await fetch(`${API}/api/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
         });
         if (!res.ok) throw new Error('Invalid credentials');
@@ -318,14 +295,10 @@
         document.getElementById('login-screen').style.display = 'none';
         document.getElementById('dashboard').style.display = 'block';
         document.getElementById('user-badge').textContent = `${currentUser.username} (${currentUser.role})`;
-        if (currentUser.role !== 'admin') {
-          document.getElementById('settings-btn').style.display = 'none';
-        }
+        if (currentUser.role !== 'admin') document.getElementById('settings-btn').style.display = 'none';
         loadProjects();
         connectSSE();
-      } catch (e) {
-        document.getElementById('login-error').textContent = e.message;
-      }
+      } catch (e) { document.getElementById('login-error').textContent = e.message; }
     }
 
     function doLogout() {
@@ -338,56 +311,38 @@
     // SSE
     function connectSSE() {
       const es = new EventSource(`${API}/api/events`);
-      es.addEventListener('project_added', e => {
-        const p = JSON.parse(e.data);
-        projects.push(p);
-        render();
-      });
+      es.addEventListener('project_added', e => { projects.push(JSON.parse(e.data)); render(); });
       es.addEventListener('project_updated', e => {
         const p = JSON.parse(e.data);
         const idx = projects.findIndex(x => x.id === p.id);
         if (idx !== -1) projects[idx] = p;
         render();
       });
-      es.addEventListener('project_deleted', e => {
-        const { id } = JSON.parse(e.data);
-        projects = projects.filter(x => x.id !== id);
-        render();
-      });
+      es.addEventListener('project_deleted', e => { projects = projects.filter(x => x.id !== JSON.parse(e.data).id); render(); });
     }
 
-    // Load
     async function loadProjects() {
       const res = await fetch(`${API}/api/projects`);
       projects = await res.json();
       render();
     }
 
-    // Render grid
+    // Render
     function render() {
       const grid = document.getElementById('grid-table');
-      let html = '';
-
-      // Header row: empty corner + designer names
-      html += '<div class="grid-header"></div>';
+      let html = '<div class="grid-header"></div>';
       DESIGNERS.forEach(d => {
         const style = d === 'unassigned' ? 'color:#bc4c00' : '';
         html += `<div class="grid-header designer-col" style="${style}">${capitalize(d)}</div>`;
       });
 
-      // Data rows
       ROWS.forEach(row => {
-        // Row label
-        html += `<div class="grid-header row-label"><span class="row-label-text" style="color:${row.color}">${row.label}</span></div>`;
-
-        // One cell per designer
+        html += `<div class="grid-header row-label"><span style="color:${row.color}">${row.label}</span></div>`;
         DESIGNERS.forEach(designer => {
           let cellProjects;
           if (row.key === 'done') {
-            // Recently completed: status=complete regardless of lane
             cellProjects = projects.filter(p => p.designer === designer && p.status === 'complete');
           } else {
-            // Active: in this lane and NOT complete
             cellProjects = projects.filter(p => p.designer === designer && p.lane === row.key && p.status !== 'complete');
           }
           const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3, none: 4 };
@@ -398,12 +353,28 @@
             html += '<div class="empty-cell">—</div>';
           } else {
             cellProjects.forEach(p => {
-              const canEdit = currentUser.role === 'admin' ||
-                (currentUser.role === 'editor' && currentUser.username === p.designer);
+              const canEdit = currentUser.role === 'admin' || (currentUser.role === 'editor' && currentUser.username === p.designer);
               const statusLabel = p.status.replace(/_/g, ' ');
               const jiraLink = p.jira ? (p.jira.startsWith('http')
                 ? `<a class="card-jira" href="${p.jira}" target="_blank" onclick="event.stopPropagation()">${p.jira.split('/').pop()}</a>`
                 : `<span class="card-jira">${p.jira}</span>`) : '';
+
+              // Latest daily update
+              const updates = p.dailyUpdates || [];
+              const latest = updates.length > 0 ? updates[updates.length - 1] : null;
+              let progressHtml = '';
+              if (latest || p.percentComplete) {
+                const pct = p.percentComplete || 0;
+                progressHtml += `<div class="card-progress"><span class="pct">${pct}%</span>`;
+                if (latest) {
+                  progressHtml += `<span class="update-date">${formatDateShort(latest.date)}</span>`;
+                  progressHtml += `<div class="update-text">${esc(latest.comment)}</div>`;
+                }
+                if (updates.length > 1) {
+                  progressHtml += `<span class="card-history-link" onclick="event.stopPropagation();showHistory('${p.id}')">View ${updates.length - 1} previous update${updates.length > 2 ? 's' : ''}</span>`;
+                }
+                progressHtml += '</div>';
+              }
 
               html += `
                 <div class="card" ${canEdit ? `onclick="openModal('${p.id}')"` : ''}>
@@ -414,16 +385,15 @@
                     ${p.eta ? `<span class="card-eta">ETA: ${formatDate(p.eta)}</span>` : ''}
                     ${jiraLink}
                   </div>
+                  ${progressHtml}
                   ${p.subtasks && p.subtasks.length ? `<div class="card-subtasks">${p.subtasks.map(s => `<div class="subtask ${s.done ? 'done' : ''}"><span class="subtask-check">${s.done ? '☑' : '☐'}</span> ${esc(s.text)}</div>`).join('')}</div>` : ''}
                   ${p.remainingWork ? `<div class="card-remaining">📋 ${esc(p.remainingWork)}</div>` : ''}
-                </div>
-              `;
+                </div>`;
             });
           }
           html += '</div>';
         });
       });
-
       grid.innerHTML = html;
     }
 
@@ -432,6 +402,7 @@
       editingId = id || null;
       document.getElementById('modal-title').textContent = id ? 'Edit Project' : 'Add Project';
       document.getElementById('delete-btn').style.display = id ? 'inline-block' : 'none';
+      document.getElementById('daily-update-section').style.display = id ? 'block' : 'none';
 
       if (id) {
         const p = projects.find(x => x.id === id);
@@ -443,6 +414,8 @@
         document.getElementById('f-eta').value = p.eta || '';
         document.getElementById('f-jira').value = p.jira || '';
         document.getElementById('f-remaining').value = p.remainingWork || '';
+        document.getElementById('f-pct').value = p.percentComplete || 0;
+        document.getElementById('f-daily-comment').value = '';
         currentSubtasks = (p.subtasks || []).map(s => ({...s}));
       } else {
         document.getElementById('f-title').value = '';
@@ -459,9 +432,22 @@
       document.getElementById('modal-overlay').classList.add('active');
     }
 
-    function closeModal() {
-      document.getElementById('modal-overlay').classList.remove('active');
-      editingId = null;
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('active'); editingId = null; }
+
+    async function submitDailyUpdate() {
+      if (!editingId) return;
+      const comment = document.getElementById('f-daily-comment').value.trim();
+      const pct = parseInt(document.getElementById('f-pct').value) || 0;
+      if (!comment) return;
+
+      const p = projects.find(x => x.id === editingId);
+      const updates = [...(p.dailyUpdates || []), { date: new Date().toISOString().split('T')[0], comment }];
+
+      await fetch(`${API}/api/projects/${editingId}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dailyUpdates: updates, percentComplete: pct })
+      });
+      document.getElementById('f-daily-comment').value = '';
     }
 
     async function saveProject() {
@@ -474,60 +460,71 @@
         eta: document.getElementById('f-eta').value,
         jira: document.getElementById('f-jira').value,
         remainingWork: document.getElementById('f-remaining').value,
-        subtasks: currentSubtasks
+        subtasks: currentSubtasks,
+        percentComplete: parseInt(document.getElementById('f-pct')?.value) || undefined
       };
+      if (!editingId) { delete body.percentComplete; }
 
       if (editingId) {
         await fetch(`${API}/api/projects/${editingId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
         });
       } else {
         await fetch(`${API}/api/projects`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
         });
       }
       closeModal();
     }
 
     async function deleteProject() {
-      if (!editingId) return;
-      if (!confirm('Delete this project?')) return;
+      if (!editingId || !confirm('Delete this project?')) return;
       await fetch(`${API}/api/projects/${editingId}`, { method: 'DELETE' });
       closeModal();
     }
 
-    // Settings
-    function toggleSettings() {
-      document.getElementById('settings-panel').classList.toggle('active');
+    // History modal
+    function showHistory(id) {
+      const p = projects.find(x => x.id === id);
+      if (!p || !p.dailyUpdates) return;
+      document.getElementById('history-title').textContent = `Updates — ${p.title}`;
+      const entries = [...p.dailyUpdates].reverse();
+      document.getElementById('history-content').innerHTML = entries.map(u => `
+        <div class="history-entry">
+          <div class="history-date">${formatDateShort(u.date)}</div>
+          <div class="history-text">${esc(u.comment)}</div>
+        </div>
+      `).join('');
+      document.getElementById('history-overlay').classList.add('active');
     }
+    function closeHistory() { document.getElementById('history-overlay').classList.remove('active'); }
 
+    // Settings
+    function toggleSettings() { document.getElementById('settings-panel').classList.toggle('active'); }
     async function toggleRole(el) {
       const user = el.dataset.user;
       const isOn = el.classList.toggle('on');
-      const newRole = isOn ? 'editor' : 'viewer';
       await fetch(`${API}/api/users/${user}/role`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: newRole })
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: isOn ? 'editor' : 'viewer' })
       });
     }
 
     // Subtasks
     function renderSubtasks() {
       const container = document.getElementById('f-subtasks');
+      if (currentSubtasks.length === 0) {
+        container.innerHTML = '<div style="padding:8px 10px;color:#8c959f;font-size:12px;">No subtasks yet</div>';
+        return;
+      }
       container.innerHTML = currentSubtasks.map((s, i) => `
-        <div style="display:flex;align-items:center;gap:6px;padding:4px 0;">
+        <div class="subtask-item">
           <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask(${i})">
-          <span style="flex:1;font-size:13px;${s.done ? 'text-decoration:line-through;color:#57606a;' : ''}">${esc(s.text)}</span>
-          <button type="button" style="background:none;border:none;color:#d1242f;cursor:pointer;font-size:14px;" onclick="removeSubtask(${i})">✕</button>
+          <span class="${s.done ? 'done' : ''}">${esc(s.text)}</span>
+          <button type="button" onclick="removeSubtask(${i})">✕</button>
         </div>
       `).join('');
     }
-
     function addSubtask() {
       const input = document.getElementById('f-new-subtask');
       const text = input.value.trim();
@@ -536,31 +533,17 @@
       input.value = '';
       renderSubtasks();
     }
-
-    function toggleSubtask(i) {
-      currentSubtasks[i].done = !currentSubtasks[i].done;
-      renderSubtasks();
-    }
-
-    function removeSubtask(i) {
-      currentSubtasks.splice(i, 1);
-      renderSubtasks();
-    }
+    function toggleSubtask(i) { currentSubtasks[i].done = !currentSubtasks[i].done; renderSubtasks(); }
+    function removeSubtask(i) { currentSubtasks.splice(i, 1); renderSubtasks(); }
 
     // Helpers
     function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
     function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-    function formatDate(d) {
-      return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
+    function formatDate(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+    function formatDateShort(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
 
-    // Enter key on login
-    document.getElementById('login-pass').addEventListener('keydown', e => {
-      if (e.key === 'Enter') doLogin();
-    });
-    document.getElementById('f-new-subtask').addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); addSubtask(); }
-    });
+    document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    document.getElementById('f-new-subtask').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSubtask(); } });
   </script>
 </body>
 </html>

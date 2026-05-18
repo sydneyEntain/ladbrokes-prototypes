@@ -497,6 +497,10 @@
     "nitin": {
       "role": "editor",
       "password": "nitin123"
+    },
+    "admin": {
+      "role": "admin",
+      "password": "PJteam2026"
     }
   }
 }

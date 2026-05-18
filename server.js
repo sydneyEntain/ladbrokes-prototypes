@@ -1,26 +1,40 @@
 const express = require('express');
-const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
+const { MongoClient, ObjectId } = require('mongodb');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const DATA_FILE = path.join(__dirname, 'data.json');
+const MONGO_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/player-journeys';
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// MongoDB connection
+let db;
+async function connectDB() {
+  const client = new MongoClient(MONGO_URI);
+  await client.connect();
+  db = client.db();
+  console.log('Connected to MongoDB');
+
+  // Seed default users if none exist
+  const usersCount = await db.collection('users').countDocuments();
+  if (usersCount === 0) {
+    await db.collection('users').insertMany([
+      { username: 'sydney', role: 'admin', password: 'admin123' },
+      { username: 'rohith', role: 'editor', password: 'rohith123' },
+      { username: 'sai', role: 'editor', password: 'sai123' },
+      { username: 'nitin', role: 'editor', password: 'nitin123' },
+      { username: 'admin', role: 'admin', password: 'PJteam2026' }
+    ]);
+    console.log('Seeded default users');
+  }
+}
+
 // SSE clients
 let clients = [];
-
-function loadData() {
-  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-}
-
-function saveData(data) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
-}
 
 function broadcast(event, payload) {
   const msg = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
@@ -42,27 +56,26 @@ app.get('/api/events', (req, res) => {
 });
 
 // Auth
-app.post('/api/login', (req, res) => {
+app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
-  const data = loadData();
-  const user = data.users[username];
+  const user = await db.collection('users').findOne({ username });
   if (!user || user.password !== password) {
     return res.status(401).json({ error: 'Invalid credentials' });
   }
-  res.json({ username, role: user.role });
+  res.json({ username: user.username, role: user.role });
 });
 
 // Get all projects
-app.get('/api/projects', (req, res) => {
-  const data = loadData();
-  res.json(data.projects);
+app.get('/api/projects', async (req, res) => {
+  const projects = await db.collection('projects').find().toArray();
+  // Map _id to id for frontend compatibility
+  const mapped = projects.map(p => ({ ...p, id: p._id.toString() }));
+  res.json(mapped);
 });
 
 // Add project
-app.post('/api/projects', (req, res) => {
-  const data = loadData();
+app.post('/api/projects', async (req, res) => {
   const project = {
-    id: Date.now().toString(),
     title: req.body.title || '',
     designer: req.body.designer || '',
     lane: req.body.lane || 'now',
@@ -74,182 +87,81 @@ app.post('/api/projects', (req, res) => {
     subtasks: req.body.subtasks || [],
     updatedAt: new Date().toISOString()
   };
-  data.projects.push(project);
-  saveData(data);
-  broadcast('project_added', project);
-  res.json(project);
+  const result = await db.collection('projects').insertOne(project);
+  const created = { ...project, id: result.insertedId.toString() };
+  broadcast('project_added', created);
+  res.json(created);
 });
 
 // Update project
-app.put('/api/projects/:id', (req, res) => {
-  const data = loadData();
-  const idx = data.projects.findIndex(p => p.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'Not found' });
+app.put('/api/projects/:id', async (req, res) => {
+  const { id } = req.params;
+  let objectId;
+  try { objectId = new ObjectId(id); } catch (e) {
+    return res.status(400).json({ error: 'Invalid ID' });
+  }
 
-  const updated = { ...data.projects[idx], ...req.body, updatedAt: new Date().toISOString() };
-  data.projects[idx] = updated;
-  saveData(data);
-  broadcast('project_updated', updated);
-  res.json(updated);
+  const updates = { ...req.body, updatedAt: new Date().toISOString() };
+  delete updates.id;
+  delete updates._id;
+
+  await db.collection('projects').updateOne({ _id: objectId }, { $set: updates });
+  const updated = await db.collection('projects').findOne({ _id: objectId });
+  const mapped = { ...updated, id: updated._id.toString() };
+  broadcast('project_updated', mapped);
+  res.json(mapped);
 });
 
 // Delete project
-app.delete('/api/projects/:id', (req, res) => {
-  const data = loadData();
-  data.projects = data.projects.filter(p => p.id !== req.params.id);
-  saveData(data);
-  broadcast('project_deleted', { id: req.params.id });
+app.delete('/api/projects/:id', async (req, res) => {
+  const { id } = req.params;
+  let objectId;
+  try { objectId = new ObjectId(id); } catch (e) {
+    return res.status(400).json({ error: 'Invalid ID' });
+  }
+  await db.collection('projects').deleteOne({ _id: objectId });
+  broadcast('project_deleted', { id });
   res.json({ ok: true });
 });
 
 // Update user role (admin only)
-app.put('/api/users/:username/role', (req, res) => {
-  const data = loadData();
-  if (!data.users[req.params.username]) return res.status(404).json({ error: 'User not found' });
-  data.users[req.params.username].role = req.body.role;
-  saveData(data);
+app.put('/api/users/:username/role', async (req, res) => {
+  const { username } = req.params;
+  const result = await db.collection('users').updateOne(
+    { username },
+    { $set: { role: req.body.role } }
+  );
+  if (result.matchedCount === 0) return res.status(404).json({ error: 'User not found' });
   res.json({ ok: true });
 });
 
-// ===== GAME SHOW: "I Literally Just Told You" =====
-const games = {}; // { roomCode: { players, state, interviewData, quizQuestions, answers, clients } }
+// Seed projects from data.json (one-time migration endpoint)
+app.post('/api/seed', async (req, res) => {
+  const fs = require('fs');
+  const dataPath = path.join(__dirname, 'data.json');
+  if (!fs.existsSync(dataPath)) return res.status(404).json({ error: 'No data.json found' });
 
-function generateCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  return code;
-}
+  const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+  const existing = await db.collection('projects').countDocuments();
+  if (existing > 0) return res.json({ message: 'Projects already exist, skipping seed', count: existing });
 
-function gamecast(roomCode, event, data) {
-  if (!games[roomCode]) return;
-  const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-  games[roomCode].clients.forEach(res => res.write(msg));
-}
-
-// Create a game room
-app.post('/api/game/create', (req, res) => {
-  const roomCode = generateCode();
-  games[roomCode] = {
-    players: [],
-    state: 'lobby',
-    interviewData: [],
-    quizQuestions: [],
-    answers: {}, // { questionIndex: { playerName: answer } }
-    clients: []
-  };
-  res.json({ roomCode });
+  if (data.projects && data.projects.length > 0) {
+    // Remove old id field, let MongoDB generate _id
+    const projects = data.projects.map(p => {
+      const { id, ...rest } = p;
+      return rest;
+    });
+    await db.collection('projects').insertMany(projects);
+  }
+  res.json({ message: 'Seeded', count: data.projects.length });
 });
 
-// Join a game
-app.post('/api/game/join', (req, res) => {
-  const { roomCode, playerName } = req.body;
-  const game = games[roomCode];
-  if (!game) return res.status(404).json({ error: 'Room not found' });
-  if (game.state !== 'lobby') return res.status(400).json({ error: 'Game already started' });
-  if (game.players.includes(playerName)) return res.status(400).json({ error: 'Name already taken' });
-
-  game.players.push(playerName);
-  gamecast(roomCode, 'player_joined', { players: game.players });
-  res.json({ ok: true });
-});
-
-// SSE for game events
-app.get('/api/game/events/:roomCode', (req, res) => {
-  const { roomCode } = req.params;
-  const game = games[roomCode];
-  if (!game) return res.status(404).json({ error: 'Room not found' });
-
-  res.writeHead(200, {
-    'Content-Type': 'text/event-stream',
-    'Cache-Control': 'no-cache',
-    'Connection': 'keep-alive'
+// Start
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Dashboard running at http://localhost:${PORT}`);
   });
-  res.write('\n');
-  game.clients.push(res);
-  req.on('close', () => {
-    game.clients = game.clients.filter(c => c !== res);
-  });
-});
-
-// Host starts interviews
-app.post('/api/game/start-interviews', (req, res) => {
-  const { roomCode, interviewData } = req.body;
-  const game = games[roomCode];
-  if (!game) return res.status(404).json({ error: 'Room not found' });
-
-  game.state = 'interviews';
-  game.interviewData = interviewData;
-  gamecast(roomCode, 'interviews_started', {});
-  res.json({ ok: true });
-});
-
-// Host starts quiz
-app.post('/api/game/start-quiz', (req, res) => {
-  const { roomCode, quizQuestions } = req.body;
-  const game = games[roomCode];
-  if (!game) return res.status(404).json({ error: 'Room not found' });
-
-  game.state = 'quiz';
-  game.quizQuestions = quizQuestions;
-  game.answers = {};
-  res.json({ ok: true });
-});
-
-// Host sends a question to players
-app.post('/api/game/send-question', (req, res) => {
-  const { roomCode, questionIndex } = req.body;
-  const game = games[roomCode];
-  if (!game) return res.status(404).json({ error: 'Room not found' });
-
-  const q = game.quizQuestions[questionIndex];
-  game.answers[questionIndex] = {};
-
-  gamecast(roomCode, 'question', {
-    questionIndex,
-    aboutPlayer: q.aboutPlayer,
-    question: q.question
-  });
-  res.json({ ok: true });
-});
-
-// Player submits an answer
-app.post('/api/game/answer', (req, res) => {
-  const { roomCode, playerName, questionIndex, answer } = req.body;
-  const game = games[roomCode];
-  if (!game) return res.status(404).json({ error: 'Room not found' });
-
-  if (!game.answers[questionIndex]) game.answers[questionIndex] = {};
-  game.answers[questionIndex][playerName] = answer;
-
-  // Notify host
-  gamecast(roomCode, 'answer_submitted', { player: playerName, answer });
-  res.json({ ok: true });
-});
-
-// Host reveals answers (called from host frontend)
-app.post('/api/game/reveal', (req, res) => {
-  const { roomCode, questionIndex, results, correctAnswer } = req.body;
-  const game = games[roomCode];
-  if (!game) return res.status(404).json({ error: 'Room not found' });
-
-  gamecast(roomCode, 'reveal', { questionIndex, results, correctAnswer });
-  res.json({ ok: true });
-});
-
-// Host ends game
-app.post('/api/game/end', (req, res) => {
-  const { roomCode, scores } = req.body;
-  const game = games[roomCode];
-  if (!game) return res.status(404).json({ error: 'Room not found' });
-
-  game.state = 'finished';
-  gamecast(roomCode, 'game_over', { scores });
-  res.json({ ok: true });
-});
-
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Dashboard running at http://localhost:${PORT}`);
-  console.log(`Game show host: http://localhost:${PORT}/game-show.html`);
-  console.log(`Players join at: http://localhost:${PORT}/play.html`);
+}).catch(err => {
+  console.error('Failed to connect to MongoDB:', err);
+  process.exit(1);
 });
