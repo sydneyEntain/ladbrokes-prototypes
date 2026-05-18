@@ -1,0 +1,502 @@
+{
+  "projects": [
+    {
+      "id": "100",
+      "title": "Payments — QD (Contextual Deposit)",
+      "designer": "sydney",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "2026-05-14",
+      "jira": "https://entain.atlassian.net/browse/PAY-9210",
+      "remainingWork": "Second discussion scheduled for Monday with Ghlas, Bharath and Lakhan. Also linked to PAY-8860.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T15:50:34.727Z"
+    },
+    {
+      "id": "101",
+      "title": "QA on Cashier redesign",
+      "designer": "sydney",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Finally moving. Coordinating higher-level stuff to keep on track.",
+      "subtasks": [],
+      "updatedAt": "2026-05-13T00:00:00.000Z"
+    },
+    {
+      "id": "102",
+      "title": "Velvet Launch presentation (Friday)",
+      "designer": "sydney",
+      "lane": "now",
+      "status": "complete",
+      "eta": "2026-05-16",
+      "jira": "",
+      "remainingWork": "Sydney is ready for Velvet Lounge",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T10:50:22.871Z"
+    },
+    {
+      "id": "103",
+      "title": "H2 planning with Irene and Vai",
+      "designer": "sydney",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Categorize the sticky notes on Lads onboarding board for H2 planning with Vai.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T00:00:00.000Z"
+    },
+    {
+      "id": "200",
+      "title": "Send Irene high-level summary of dev sim issues",
+      "designer": "rohith",
+      "lane": "now",
+      "status": "complete",
+      "eta": "2026-05-13",
+      "jira": "",
+      "remainingWork": "Message Irene before her 12pm call with Agnes. High-level: what tech is struggling with, what we need from Design Ops, for how long (couple of days).",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T15:56:28.088Z"
+    },
+    {
+      "id": "201",
+      "title": "Follow up on Dice help chat — missing components",
+      "designer": "rohith",
+      "lane": "now",
+      "status": "complete",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Posted in Teams/Dice help chat yesterday. Awaiting response from Sagar's team. Escalate if no reply.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T15:58:49.021Z"
+    },
+    {
+      "id": "202",
+      "title": "Transaction history page redesign",
+      "designer": "rohith",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "2026-05-29",
+      "jira": "https://entain.atlassian.net/browse/PAY-8856",
+      "remainingWork": "Waiting on data points from PM. Designing in parallel. Also linked to PAY-8861. Schedule internal review with Sydney and Irene once more shaped.",
+      "subtasks": [
+        {
+          "text": "Get data from PM and data team",
+          "done": false
+        },
+        {
+          "text": "Do design work",
+          "done": false
+        },
+        {
+          "text": "Review with Irene and Sydney",
+          "done": false
+        },
+        {
+          "text": "Also linked to PAY-8861. Evaluate BetMGM transaction history page to see if we want to use elements from it.",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:28:40.498Z",
+      "priority": "none"
+    },
+    {
+      "id": "205",
+      "title": "Transaction history page — write ticket for Hyvmanthi",
+      "designer": "rohith",
+      "lane": "now",
+      "status": "complete",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Write Jira ticket for Hyvmanthi so that data can be pulled.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T16:00:17.266Z"
+    },
+    {
+      "id": "206",
+      "title": "2mee journeys SG",
+      "designer": "rohith",
+      "lane": "now",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "PM: Vai",
+      "subtasks": [
+        {
+          "text": "Map the entire journey of the Arc Level 5 validation",
+          "done": false
+        },
+        {
+          "text": "Improve the UX of the modal by adding description of what is required and accurate buttons",
+          "done": false
+        },
+        {
+          "text": "Follow up with Govardhan and Lakshmi regarding understanding the flow",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:41:14.187Z",
+      "priority": "none"
+    },
+    {
+      "id": "207",
+      "title": "Desktop designs for transaction history page v1",
+      "designer": "rohith",
+      "lane": "now",
+      "status": "complete",
+      "eta": "2026-05-15",
+      "jira": "",
+      "remainingWork": "Separate from the transaction history redesign. Desktop-specific v1 designs.",
+      "subtasks": [],
+      "updatedAt": "2026-05-15T09:23:24.646Z",
+      "priority": "none"
+    },
+    {
+      "id": "208",
+      "title": "UK Deposit Limits QA",
+      "designer": "rohith",
+      "lane": "next",
+      "status": "not_started",
+      "eta": "",
+      "jira": "https://entain.atlassian.net/browse/PJO-27911",
+      "remainingWork": "Also linked to PAY-9550.",
+      "subtasks": [
+        {
+          "text": "Complete QA",
+          "done": false
+        },
+        {
+          "text": "Icon integration into Dice for Deposit Limits — reach out to Gayatri",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:23:52.947Z",
+      "priority": "none"
+    },
+    {
+      "id": "300",
+      "title": "Ireland compliance QA",
+      "designer": "sai",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "2026-05-22",
+      "jira": "",
+      "remainingWork": "QA session today — review what's been built, check mobile & desktop adaptation.",
+      "subtasks": [],
+      "updatedAt": "2026-05-15T09:28:31.806Z",
+      "priority": "none"
+    },
+    {
+      "id": "301",
+      "title": "Detail page Lads",
+      "designer": "sai",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "2026-05-22",
+      "jira": "",
+      "remainingWork": "PM: Robin. ",
+      "subtasks": [
+        {
+          "text": "Post feedback update on Teams. Tim keen on user testing around opt-in interaction, promotion engagement, and status modifications.",
+          "done": true
+        },
+        {
+          "text": "Update test plan based on neil's feedback",
+          "done": false
+        },
+        {
+          "text": "Align with Driss to bring this into new design system",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:28:27.894Z",
+      "priority": "none"
+    },
+    {
+      "id": "303",
+      "title": "Gala button",
+      "designer": "sai",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "2026-05-22",
+      "jira": "",
+      "remainingWork": "PM: Mel. Align with Karina on generic/design-system-friendly solution. Consider tertiary colour CTA with accessibility notes.",
+      "subtasks": [
+        {
+          "text": "Get feedback from Karina",
+          "done": false
+        },
+        {
+          "text": "Present to PM (Mel)",
+          "done": false
+        },
+        {
+          "text": "Understand how the dev team will implement this",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:30:26.283Z",
+      "priority": "none"
+    },
+    {
+      "id": "306",
+      "title": "Seven: Marketing consent with Malcolm",
+      "designer": "sai",
+      "lane": "now",
+      "status": "in_review",
+      "eta": "2026-05-19",
+      "jira": "https://entain.atlassian.net/browse/PJO-33621",
+      "remainingWork": "PM: Parul",
+      "subtasks": [
+        {
+          "text": "Sydney will follow up with Vai regarding if there has been any compliance feedback",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:31:16.985Z",
+      "priority": "none"
+    },
+    {
+      "id": "400",
+      "title": "Smart rewards — UAT and Creative alignment",
+      "designer": "nitin",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "2026-05-22",
+      "jira": "https://entain.atlassian.net/browse/PAR-5457",
+      "remainingWork": "Be available for tech team. Assets delivery risk from Brendan Creative (1/22 animations delivered). Not blocking us — on creative team.\n\nUAT completed as of May 15, waiting for creative, dev, product to align on completion",
+      "subtasks": [
+        {
+          "text": "Talk to Praneeth. Get expected dates for both. Inform Praveen: design UAT before wider UAT. Update the group chat.",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:34:29.050Z",
+      "priority": "none"
+    },
+    {
+      "id": "401",
+      "title": "Monopoly — UAT",
+      "designer": "nitin",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "2026-05-19",
+      "jira": "https://entain.atlassian.net/browse/PAR-7697",
+      "remainingWork": "VPN issue — cannot connect to see the board. Working with Sai & Indra. May need to go to office. Half of UAT completed as of May 15",
+      "subtasks": [
+        {
+          "text": "Get new testing ID from Rajesh",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:33:18.852Z",
+      "priority": "none"
+    },
+    {
+      "id": "403",
+      "title": "Audit of My Accounts",
+      "designer": "nitin",
+      "lane": "now",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Start benchmarking after current work wraps. Part of broader player journeys discovery with Sydney.",
+      "subtasks": [
+        {
+          "text": "Journey map all of the elements of My Account",
+          "done": false
+        },
+        {
+          "text": "Benchmark what we have (both live functionality and design work that hasn't been launched)",
+          "done": false
+        },
+        {
+          "text": "Document best practices including Material, Apple, etc",
+          "done": false
+        },
+        {
+          "text": "Experiment with AI and get learnings (can try to use playwrite and kiro to map my accounts, try the MCP with mobbbin and see how it works)",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-15T09:43:44.857Z",
+      "priority": "none"
+    },
+    {
+      "id": "501",
+      "title": "Immediate Stop UX improvement",
+      "designer": "sai",
+      "lane": "next",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T16:10:15.116Z",
+      "priority": "medium"
+    },
+    {
+      "id": "502",
+      "title": "Password recovery (TBD)",
+      "designer": "unassigned",
+      "lane": "later",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Phill — Irene to give context.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T12:00:00.000Z"
+    },
+    {
+      "id": "503",
+      "title": "Marketing preference surfacing at the right moment (Gala)",
+      "designer": "unassigned",
+      "lane": "next",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Working with Enya on Gala. Needs assignment. Also: Vaibhav confirmed KYC marketing preferences work — Parul to schedule kick-off next week. Vaibhav sharing HTML file with context.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T16:10:23.219Z",
+      "priority": "none"
+    },
+    {
+      "id": "404",
+      "title": "Dice project — weekly UX review of component upgrades",
+      "designer": "nitin",
+      "lane": "now",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "3-4 month engagement with Govardhan's team. Receive stories on Monday, respond by EOD Tuesday. Sydney assists first 2 weeks then Nitin owns. Review pre/post screenshots in Word docs attached to stories.",
+      "subtasks": [
+        {
+          "text": "Get added to group chat with Govardhan + developer",
+          "done": false
+        },
+        {
+          "text": "First 2 weeks: Sydney assists with reviews",
+          "done": false
+        },
+        {
+          "text": "Take over independently after week 2",
+          "done": false
+        }
+      ],
+      "updatedAt": "2026-05-14T13:00:00.000Z"
+    },
+    {
+      "id": "105",
+      "title": "Confirm Belgium market UX ownership",
+      "designer": "unassigned",
+      "lane": "now",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "We don't want to get involved with this work, let's take whatever the other design teams make and reuse it",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T15:53:22.178Z"
+    },
+    {
+      "id": "106",
+      "title": "Review Vaibhav's marketing preferences HTML file",
+      "designer": "sydney",
+      "lane": "next",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Vaibhav sharing HTML file with context on marketing preferences work. Review and ping him if more info needed.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T16:05:22.074Z",
+      "priority": "none"
+    },
+    {
+      "id": "504",
+      "title": "UK Player Safety small enhancements (ARC L5, Source of Funds, Affordability)",
+      "designer": "unassigned",
+      "lane": "next",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "A/B test ideas and improvements from Brendan's team. Lakshmi & Govardhan working on PM side. Separate tickets needed per enhancement. Could go to Rohith and/or Sai.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T16:09:37.784Z",
+      "priority": "none"
+    },
+    {
+      "id": "505",
+      "title": "OTP abuse — error messaging UX",
+      "designer": "unassigned",
+      "lane": "next",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Sugata creating UX ticket with list of error messages needed. Rate limiters being introduced. Starts with Gioco Digitale/BWin, extends to other labels. Also potential screen improvements.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T13:00:00.000Z"
+    },
+    {
+      "id": "506",
+      "title": "Belgium itsme flow re-enablement — UX review",
+      "designer": "unassigned",
+      "lane": "later",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Third-party login/registration flow. Previously enabled, now broken/outdated. Dileep to share details and stakeholder feedback once ready. Pending Belgium ownership confirmation.",
+      "subtasks": [],
+      "updatedAt": "2026-05-14T13:00:00.000Z"
+    },
+    {
+      "id": "1778837092306",
+      "title": "Ireland compliance QA for Cashier",
+      "designer": "rohith",
+      "lane": "now",
+      "status": "not_started",
+      "eta": "",
+      "jira": "",
+      "remainingWork": "Cashier screens will be ready for UAT on Wednesday May 20th",
+      "updatedAt": "2026-05-15T09:42:21.517Z",
+      "priority": "none",
+      "subtasks": []
+    },
+    {
+      "id": "1778837755832",
+      "title": "Deposit Limits Updates from Brenden",
+      "designer": "rohith",
+      "lane": "now",
+      "status": "in_progress",
+      "eta": "2026-05-19",
+      "jira": "",
+      "remainingWork": "Biz gave conflicting feedback so required additional work from Rohith",
+      "updatedAt": "2026-05-15T09:37:31.911Z",
+      "priority": "none",
+      "subtasks": [
+        {
+          "text": "Implement feedback and share to stakeholders",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "users": {
+    "sydney": {
+      "role": "admin",
+      "password": "admin123"
+    },
+    "rohith": {
+      "role": "editor",
+      "password": "rohith123"
+    },
+    "sai": {
+      "role": "editor",
+      "password": "sai123"
+    },
+    "nitin": {
+      "role": "editor",
+      "password": "nitin123"
+    }
+  }
+}

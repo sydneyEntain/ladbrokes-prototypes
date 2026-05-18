@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Player Journeys — Project Tracker</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f6f8fa;
+      color: #1f2328;
+      min-height: 100vh;
+    }
+    /* Login */
+    #login-screen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; flex-direction: column; gap: 16px;
+    }
+    #login-screen h1 { font-size: 24px; margin-bottom: 8px; color: #1f2328; }
+    #login-screen input, #login-screen button {
+      padding: 10px 16px; border-radius: 6px; border: 1px solid #d1d9e0;
+      background: #fff; color: #1f2328; font-size: 14px; width: 240px;
+    }
+    #login-screen button {
+      background: #1f883d; border-color: #1f883d; color: #fff; cursor: pointer; font-weight: 600;
+    }
+    #login-screen button:hover { background: #1a7f37; }
+    #login-error { color: #d1242f; font-size: 13px; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 24px; border-bottom: 1px solid #d1d9e0; background: #fff;
+    }
+    header h1 { font-size: 20px; font-weight: 600; color: #1f2328; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .user-badge {
+      background: #eef1f5; padding: 6px 12px; border-radius: 20px; font-size: 13px; color: #57606a;
+    }
+    .btn {
+      padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer;
+      font-size: 13px; font-weight: 500;
+    }
+    .btn-primary { background: #1f883d; color: #fff; }
+    .btn-primary:hover { background: #1a7f37; }
+    .btn-danger { background: #d1242f; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-secondary { background: #eef1f5; color: #1f2328; border: 1px solid #d1d9e0; }
+    .btn-secondary:hover { background: #d1d9e0; }
+
+    /* Grid layout: rows = time horizons, columns = designers */
+    .grid-wrapper { padding: 24px; overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 70px); }
+    .grid-table {
+      display: grid;
+      grid-template-columns: 100px repeat(5, 1fr);
+      gap: 1px;
+      background: #d1d9e0;
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 900px;
+    }
+    .grid-header {
+      background: #eef1f5; padding: 14px 12px;
+      font-size: 13px; font-weight: 600; text-align: center;
+      text-transform: uppercase; letter-spacing: 0.5px; color: #1f2328;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .grid-header.designer-col { color: #0969da; }
+    .grid-header.row-label {
+      display: flex; align-items: center; justify-content: center;
+      writing-mode: horizontal-tb; color: #57606a;
+    }
+    .grid-cell {
+      background: #fff; padding: 10px; min-height: 120px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .grid-cell.row-now { background: #eff8ff; }
+    .grid-cell.row-next { background: #fff9e6; }
+    .grid-cell.row-later { background: #f6f8fa; }
+    .grid-cell.row-done { background: #effbf2; }
+
+    /* Cards */
+    .card {
+      background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 8px;
+      padding: 12px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .card:hover { border-color: #0969da; }
+    .card-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #1f2328; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .card-status {
+      font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .status-not_started { background: #eef1f5; color: #57606a; }
+    .status-in_progress { background: #ddf4ff; color: #0969da; }
+    .status-in_review { background: #fff8c5; color: #9a6700; }
+    .status-complete { background: #dafbe1; color: #1a7f37; }
+    .card-priority {
+      font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .priority-urgent { background: #ffebe9; color: #d1242f; }
+    .priority-high { background: #fff1e5; color: #bc4c00; }
+    .priority-medium { background: #fff8c5; color: #9a6700; }
+    .priority-low { background: #eef1f5; color: #57606a; }
+    .card-eta { font-size: 11px; color: #57606a; }
+    .card-jira { font-size: 10px; color: #0969da; text-decoration: none; }
+    .card-remaining {
+      font-size: 11px; color: #57606a; margin-top: 6px;
+      border-top: 1px solid #d1d9e0; padding-top: 6px;
+    }
+    .card-subtasks {
+      margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px;
+    }
+    .subtask {
+      font-size: 11px; color: #1f2328; padding: 2px 0;
+    }
+    .subtask.done { color: #57606a; text-decoration: line-through; }
+    .subtask-check { margin-right: 4px; }
+    .empty-cell { color: #8c959f; font-size: 12px; text-align: center; padding: 20px 0; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #fff; border: 1px solid #d1d9e0; border-radius: 12px;
+      padding: 24px; width: 480px; max-width: 90vw; max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { font-size: 18px; margin-bottom: 16px; color: #1f2328; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; color: #57606a; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #d1d9e0;
+      background: #fff; color: #1f2328; font-size: 14px;
+    }
+    .form-group textarea { resize: vertical; min-height: 60px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+    /* Settings panel */
+    #settings-panel {
+      display: none; position: fixed; right: 0; top: 0; bottom: 0;
+      width: 320px; background: #fff; border-left: 1px solid #d1d9e0;
+      padding: 24px; z-index: 90; overflow-y: auto;
+    }
+    #settings-panel.active { display: block; }
+    #settings-panel h2 { margin-bottom: 16px; color: #1f2328; }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #eef1f5;
+    }
+    .setting-row span { font-size: 14px; color: #1f2328; }
+    .toggle {
+      position: relative; width: 40px; height: 22px; background: #d1d9e0;
+      border-radius: 11px; cursor: pointer; transition: background 0.2s;
+    }
+    .toggle.on { background: #1f883d; }
+    .toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 16px; height: 16px; background: #fff; border-radius: 50%;
+      transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .toggle.on::after { transform: translateX(18px); }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="login-screen">
+    <h1>Player Journeys Tracker</h1>
+    <input type="text" id="login-user" placeholder="Username" autocomplete="off">
+    <input type="password" id="login-pass" placeholder="Password">
+    <button onclick="doLogin()">Sign In</button>
+    <div id="login-error"></div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" style="display:none;">
+    <header>
+      <h1>Player Journeys — Project Tracker</h1>
+      <div class="header-right">
+        <span class="user-badge" id="user-badge"></span>
+        <button class="btn btn-primary" id="add-btn" onclick="openModal()">+ Add Project</button>
+        <button class="btn btn-secondary" id="settings-btn" onclick="toggleSettings()">⚙ Settings</button>
+        <button class="btn btn-secondary" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="grid-wrapper">
+      <div class="grid-table" id="grid-table">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <h2 id="modal-title">Add Project</h2>
+      <div class="form-group">
+        <label>Project Title</label>
+        <input type="text" id="f-title">
+      </div>
+      <div class="form-group">
+        <label>Designer</label>
+        <select id="f-designer">
+          <option value="unassigned">Unassigned</option>
+          <option value="sydney">Sydney</option>
+          <option value="rohith">Rohith</option>
+          <option value="sai">Sai</option>
+          <option value="nitin">Nitin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Time Horizon</label>
+        <select id="f-lane">
+          <option value="now">Now</option>
+          <option value="next">Next</option>
+          <option value="later">Later</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="not_started">Not Started</option>
+          <option value="in_progress">In Progress</option>
+          <option value="in_review">In Review</option>
+          <option value="complete">Complete</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="f-priority">
+          <option value="none">None</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Estimated Completion</label>
+        <input type="date" id="f-eta">
+      </div>
+      <div class="form-group">
+        <label>Jira Ticket (optional)</label>
+        <input type="text" id="f-jira" placeholder="e.g. PJ-1234 or full URL">
+      </div>
+      <div class="form-group">
+        <label>Remaining Work / Blockers</label>
+        <textarea id="f-remaining" placeholder="What's left to do?"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Subtasks</label>
+        <div id="f-subtasks"></div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <input type="text" id="f-new-subtask" placeholder="Add a subtask..." style="flex:1;">
+          <button type="button" class="btn btn-secondary" onclick="addSubtask()">+</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" id="delete-btn" style="display:none" onclick="deleteProject()">Delete</button>
+        <button class="btn btn-primary" id="save-btn" onclick="saveProject()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div id="settings-panel">
+    <h2>Team Permissions</h2>
+    <p style="font-size:13px;color:#57606a;margin-bottom:16px;">Toggle to allow designers to edit their own projects.</p>
+    <div class="setting-row">
+      <span>Rohith</span>
+      <div class="toggle" data-user="rohith" onclick="toggleRole(this)"></div>
+    </div>
+    <div class="setting-row">
+      <span>Sai</span>
+      <div class="toggle" data-user="sai" onclick="toggleRole(this)"></div>
+    </div>
+    <div class="setting-row">
+      <span>Nitin</span>
+      <div class="toggle" data-user="nitin" onclick="toggleRole(this)"></div>
+    </div>
+    <br>
+    <button class="btn btn-secondary" onclick="toggleSettings()">Close</button>
+  </div>
+
+  <script>
+    const API = '';
+    const DESIGNERS = ['unassigned', 'sydney', 'rohith', 'sai', 'nitin'];
+    const ROWS = [
+      { key: 'now', label: 'Now', color: '#0969da' },
+      { key: 'next', label: 'Next', color: '#9a6700' },
+      { key: 'later', label: 'Later', color: '#57606a' },
+      { key: 'done', label: 'Recently Completed', color: '#1a7f37' }
+    ];
+    let currentUser = null;
+    let projects = [];
+    let editingId = null;
+    let currentSubtasks = [];
+
+    // Login
+    async function doLogin() {
+      const username = document.getElementById('login-user').value.trim().toLowerCase();
+      const password = document.getElementById('login-pass').value;
+      try {
+        const res = await fetch(`${API}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) throw new Error('Invalid credentials');
+        currentUser = await res.json();
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+        document.getElementById('user-badge').textContent = `${currentUser.username} (${currentUser.role})`;
+        if (currentUser.role !== 'admin') {
+          document.getElementById('settings-btn').style.display = 'none';
+        }
+        loadProjects();
+        connectSSE();
+      } catch (e) {
+        document.getElementById('login-error').textContent = e.message;
+      }
+    }
+
+    function doLogout() {
+      currentUser = null;
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('login-pass').value = '';
+    }
+
+    // SSE
+    function connectSSE() {
+      const es = new EventSource(`${API}/api/events`);
+      es.addEventListener('project_added', e => {
+        const p = JSON.parse(e.data);
+        projects.push(p);
+        render();
+      });
+      es.addEventListener('project_updated', e => {
+        const p = JSON.parse(e.data);
+        const idx = projects.findIndex(x => x.id === p.id);
+        if (idx !== -1) projects[idx] = p;
+        render();
+      });
+      es.addEventListener('project_deleted', e => {
+        const { id } = JSON.parse(e.data);
+        projects = projects.filter(x => x.id !== id);
+        render();
+      });
+    }
+
+    // Load
+    async function loadProjects() {
+      const res = await fetch(`${API}/api/projects`);
+      projects = await res.json();
+      render();
+    }
+
+    // Render grid
+    function render() {
+      const grid = document.getElementById('grid-table');
+      let html = '';
+
+      // Header row: empty corner + designer names
+      html += '<div class="grid-header"></div>';
+      DESIGNERS.forEach(d => {
+        const style = d === 'unassigned' ? 'color:#bc4c00' : '';
+        html += `<div class="grid-header designer-col" style="${style}">${capitalize(d)}</div>`;
+      });
+
+      // Data rows
+      ROWS.forEach(row => {
+        // Row label
+        html += `<div class="grid-header row-label"><span class="row-label-text" style="color:${row.color}">${row.label}</span></div>`;
+
+        // One cell per designer
+        DESIGNERS.forEach(designer => {
+          let cellProjects;
+          if (row.key === 'done') {
+            // Recently completed: status=complete regardless of lane
+            cellProjects = projects.filter(p => p.designer === designer && p.status === 'complete');
+          } else {
+            // Active: in this lane and NOT complete
+            cellProjects = projects.filter(p => p.designer === designer && p.lane === row.key && p.status !== 'complete');
+          }
+          const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3, none: 4 };
+          cellProjects.sort((a, b) => (priorityOrder[a.priority || 'none'] || 4) - (priorityOrder[b.priority || 'none'] || 4));
+
+          html += `<div class="grid-cell row-${row.key}">`;
+          if (cellProjects.length === 0) {
+            html += '<div class="empty-cell">—</div>';
+          } else {
+            cellProjects.forEach(p => {
+              const canEdit = currentUser.role === 'admin' ||
+                (currentUser.role === 'editor' && currentUser.username === p.designer);
+              const statusLabel = p.status.replace(/_/g, ' ');
+              const jiraLink = p.jira ? (p.jira.startsWith('http')
+                ? `<a class="card-jira" href="${p.jira}" target="_blank" onclick="event.stopPropagation()">${p.jira.split('/').pop()}</a>`
+                : `<span class="card-jira">${p.jira}</span>`) : '';
+
+              html += `
+                <div class="card" ${canEdit ? `onclick="openModal('${p.id}')"` : ''}>
+                  <div class="card-title">${esc(p.title)}</div>
+                  <div class="card-meta">
+                    <span class="card-status status-${p.status}">${statusLabel}</span>
+                    ${p.priority && p.priority !== 'none' ? `<span class="card-priority priority-${p.priority}">${p.priority}</span>` : ''}
+                    ${p.eta ? `<span class="card-eta">ETA: ${formatDate(p.eta)}</span>` : ''}
+                    ${jiraLink}
+                  </div>
+                  ${p.subtasks && p.subtasks.length ? `<div class="card-subtasks">${p.subtasks.map(s => `<div class="subtask ${s.done ? 'done' : ''}"><span class="subtask-check">${s.done ? '☑' : '☐'}</span> ${esc(s.text)}</div>`).join('')}</div>` : ''}
+                  ${p.remainingWork ? `<div class="card-remaining">📋 ${esc(p.remainingWork)}</div>` : ''}
+                </div>
+              `;
+            });
+          }
+          html += '</div>';
+        });
+      });
+
+      grid.innerHTML = html;
+    }
+
+    // Modal
+    function openModal(id) {
+      editingId = id || null;
+      document.getElementById('modal-title').textContent = id ? 'Edit Project' : 'Add Project';
+      document.getElementById('delete-btn').style.display = id ? 'inline-block' : 'none';
+
+      if (id) {
+        const p = projects.find(x => x.id === id);
+        document.getElementById('f-title').value = p.title;
+        document.getElementById('f-designer').value = p.designer;
+        document.getElementById('f-lane').value = p.lane;
+        document.getElementById('f-status').value = p.status;
+        document.getElementById('f-priority').value = p.priority || 'none';
+        document.getElementById('f-eta').value = p.eta || '';
+        document.getElementById('f-jira').value = p.jira || '';
+        document.getElementById('f-remaining').value = p.remainingWork || '';
+        currentSubtasks = (p.subtasks || []).map(s => ({...s}));
+      } else {
+        document.getElementById('f-title').value = '';
+        document.getElementById('f-designer').value = 'unassigned';
+        document.getElementById('f-lane').value = 'now';
+        document.getElementById('f-status').value = 'not_started';
+        document.getElementById('f-priority').value = 'none';
+        document.getElementById('f-eta').value = '';
+        document.getElementById('f-jira').value = '';
+        document.getElementById('f-remaining').value = '';
+        currentSubtasks = [];
+      }
+      renderSubtasks();
+      document.getElementById('modal-overlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('active');
+      editingId = null;
+    }
+
+    async function saveProject() {
+      const body = {
+        title: document.getElementById('f-title').value,
+        designer: document.getElementById('f-designer').value,
+        lane: document.getElementById('f-lane').value,
+        status: document.getElementById('f-status').value,
+        priority: document.getElementById('f-priority').value,
+        eta: document.getElementById('f-eta').value,
+        jira: document.getElementById('f-jira').value,
+        remainingWork: document.getElementById('f-remaining').value,
+        subtasks: currentSubtasks
+      };
+
+      if (editingId) {
+        await fetch(`${API}/api/projects/${editingId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      } else {
+        await fetch(`${API}/api/projects`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      }
+      closeModal();
+    }
+
+    async function deleteProject() {
+      if (!editingId) return;
+      if (!confirm('Delete this project?')) return;
+      await fetch(`${API}/api/projects/${editingId}`, { method: 'DELETE' });
+      closeModal();
+    }
+
+    // Settings
+    function toggleSettings() {
+      document.getElementById('settings-panel').classList.toggle('active');
+    }
+
+    async function toggleRole(el) {
+      const user = el.dataset.user;
+      const isOn = el.classList.toggle('on');
+      const newRole = isOn ? 'editor' : 'viewer';
+      await fetch(`${API}/api/users/${user}/role`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: newRole })
+      });
+    }
+
+    // Subtasks
+    function renderSubtasks() {
+      const container = document.getElementById('f-subtasks');
+      container.innerHTML = currentSubtasks.map((s, i) => `
+        <div style="display:flex;align-items:center;gap:6px;padding:4px 0;">
+          <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask(${i})">
+          <span style="flex:1;font-size:13px;${s.done ? 'text-decoration:line-through;color:#57606a;' : ''}">${esc(s.text)}</span>
+          <button type="button" style="background:none;border:none;color:#d1242f;cursor:pointer;font-size:14px;" onclick="removeSubtask(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addSubtask() {
+      const input = document.getElementById('f-new-subtask');
+      const text = input.value.trim();
+      if (!text) return;
+      currentSubtasks.push({ text, done: false });
+      input.value = '';
+      renderSubtasks();
+    }
+
+    function toggleSubtask(i) {
+      currentSubtasks[i].done = !currentSubtasks[i].done;
+      renderSubtasks();
+    }
+
+    function removeSubtask(i) {
+      currentSubtasks.splice(i, 1);
+      renderSubtasks();
+    }
+
+    // Helpers
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+    function formatDate(d) {
+      return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    // Enter key on login
+    document.getElementById('login-pass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+    document.getElementById('f-new-subtask').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addSubtask(); }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I LITERALLY JUST TOLD YOU — Host</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--surface:#14141f;--surface-2:#1e1e2e;--accent:#f7c948;--accent-glow:rgba(247,201,72,0.3);--pink:#ff6b9d;--blue:#4ecdc4;--purple:#a855f7;--text:#f0f0f0;--text-dim:#8888aa;--correct:#4ecdc4;--wrong:#ff6b6b}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(168,85,247,0.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(247,201,72,0.06) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(78,205,196,0.06) 0%,transparent 50%);z-index:0;animation:bgPulse 8s ease-in-out infinite alternate}
+@keyframes bgPulse{0%{opacity:.6}100%{opacity:1}}
+.container{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:40px 24px}
+.screen{display:none}.screen.active{display:block}
+.title-screen{text-align:center;padding-top:8vh}
+.title-logo{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;line-height:1.1;margin-bottom:8px;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:titleGlow 3s ease-in-out infinite alternate}
+@keyframes titleGlow{0%{filter:drop-shadow(0 0 20px var(--accent-glow))}100%{filter:drop-shadow(0 0 40px rgba(255,107,157,0.3))}}
+.title-sub{font-size:1.1rem;color:var(--text-dim);margin-bottom:16px}.title-sub em{color:var(--accent);font-style:normal}
+.join-code-display{font-family:'Space Grotesk',sans-serif;font-size:3rem;font-weight:700;letter-spacing:8px;color:var(--accent);margin:24px 0;padding:20px 40px;background:var(--surface);border:2px solid rgba(247,201,72,0.3);border-radius:16px;display:inline-block}
+.join-url{font-size:0.95rem;color:var(--text-dim);margin-bottom:32px}.join-url code{color:var(--blue);background:var(--surface-2);padding:4px 10px;border-radius:6px}
+.lobby-players{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:32px 0;min-height:60px}
+.lobby-chip{padding:10px 20px;background:var(--surface);border:1px solid #2a2a3e;border-radius:30px;font-weight:600;font-size:0.95rem;animation:chipIn 0.3s ease-out}
+@keyframes chipIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+.nav-btn{padding:14px 32px;font-size:1rem;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:all 0.2s;font-family:'Inter',sans-serif}
+.nav-btn.primary{background:var(--accent);color:#0a0a0f}.nav-btn.primary:hover{transform:translateY(-2px);box-shadow:0 4px 20px var(--accent-glow)}
+.nav-btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid #3a3a4e}.nav-btn.secondary:hover{border-color:var(--text-dim)}
+.nav-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none!important}
+.round-badge{display:inline-block;padding:6px 16px;background:var(--surface-2);border:1px solid var(--purple);border-radius:20px;font-size:0.8rem;color:var(--purple);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.interview-host-card{background:var(--surface);border:1px solid #2a2a3e;border-radius:16px;padding:40px;max-width:800px;margin:0 auto;text-align:center}
+.interviewee-name{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--blue);margin-bottom:8px}
+.interview-q-display{font-size:1.4rem;font-weight:600;margin-bottom:16px;line-height:1.4}
+.interview-answer-display{font-size:1.2rem;color:var(--accent);padding:16px 24px;background:rgba(247,201,72,0.08);border-radius:12px;border:1px solid rgba(247,201,72,0.2);margin-bottom:24px;min-height:56px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.interview-progress{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.progress-dot{width:10px;height:10px;border-radius:50%;background:var(--surface-2);border:1px solid #3a3a4e;transition:all 0.3s}
+.progress-dot.active{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px var(--accent-glow)}
+.progress-dot.done{background:var(--blue);border-color:var(--blue)}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;padding-bottom:16px;border-bottom:1px solid #2a2a3e}
+.quiz-round-info{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;color:var(--pink);font-weight:600}
+.quiz-timer{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;color:var(--accent);padding:8px 20px;background:var(--surface);border-radius:10px;border:1px solid rgba(247,201,72,0.3);min-width:80px;text-align:center}
+.quiz-timer.urgent{color:var(--wrong);border-color:rgba(255,107,107,0.4);animation:timerPulse 0.5s ease-in-out infinite}
+@keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.quiz-question-card{background:var(--surface);border:1px solid #2a2a3e;border-radius:16px;padding:40px;text-align:center;margin-bottom:24px}
+.quiz-context{font-size:0.9rem;color:var(--text-dim);margin-bottom:12px}
+.quiz-question{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:600;line-height:1.4;margin-bottom:16px}
+.answers-waiting{padding:24px;text-align:center;color:var(--text-dim);font-size:1rem}
+.answers-waiting .count{font-family:'Space Grotesk',sans-serif;font-size:2.5rem;font-weight:700;color:var(--accent);display:block;margin-bottom:8px}
+.reveal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:24px}
+.reveal-card{padding:16px;background:var(--surface-2);border:2px solid #3a3a4e;border-radius:12px;text-align:center;animation:revealSlide 0.4s ease-out}
+.reveal-card.correct-card{border-color:var(--correct);background:rgba(78,205,196,0.1)}
+.reveal-card.wrong-card{border-color:var(--wrong);background:rgba(255,107,107,0.08)}
+.reveal-card .player-name{font-weight:600;margin-bottom:6px;font-size:0.9rem}
+.reveal-card .player-answer{font-size:0.85rem;color:var(--text-dim)}
+.reveal-card.correct-card .player-answer{color:var(--correct)}
+.reveal-card.wrong-card .player-answer{color:var(--wrong)}
+@keyframes revealSlide{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.correct-answer-banner{text-align:center;margin-top:20px;padding:20px;background:rgba(247,201,72,0.08);border:1px solid rgba(247,201,72,0.2);border-radius:12px}
+.correct-answer-banner .label{font-size:0.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px}
+.correct-answer-banner .answer{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;color:var(--accent);margin-top:4px}
+.scoreboard{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.score-chip{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border:1px solid #2a2a3e;border-radius:10px;font-size:0.9rem;transition:all 0.3s}
+.score-chip.leading{border-color:var(--accent);box-shadow:0 0 15px var(--accent-glow)}
+.score-chip .name{font-weight:600}.score-chip .points{color:var(--accent);font-weight:700;font-family:'Space Grotesk',sans-serif}
+.final-screen{text-align:center;padding-top:8vh}
+.winner-crown{font-size:4rem;margin-bottom:16px;animation:crownBounce 1s ease-in-out infinite}
+@keyframes crownBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.winner-name{font-family:'Space Grotesk',sans-serif;font-size:3rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.winner-title{font-size:1.1rem;color:var(--text-dim);margin-bottom:48px}
+.final-scores{max-width:500px;margin:0 auto}
+.final-score-row{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;background:var(--surface);border:1px solid #2a2a3e;border-radius:12px;margin-bottom:8px}
+.final-score-row:first-child{border-color:var(--accent);background:rgba(247,201,72,0.05)}
+.final-rank{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem;color:var(--text-dim);width:30px}
+.final-score-row:first-child .final-rank{color:var(--accent)}
+.final-player-name{flex:1;text-align:left;margin-left:16px;font-weight:600}
+.final-points{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem;color:var(--accent)}
+.confetti-piece{position:absolute;width:10px;height:10px;top:-10px;animation:confettiFall 3s linear forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@media(max-width:600px){.title-logo{font-size:2rem}.container{padding:24px 16px}.join-code-display{font-size:2rem;letter-spacing:4px;padding:16px 24px}}
+</style>
+</head>
+<body>
+<div class="container">
+<!-- LOBBY -->
+<div class="screen active" id="screen-lobby">
+<div class="title-screen">
+<div class="title-logo">I LITERALLY<br>JUST TOLD YOU</div>
+<p class="title-sub">The game show where <em>nobody listens</em></p>
+<div class="join-code-display" id="room-code">----</div>
+<div class="join-url">Players join at: <code id="join-url-text">loading...</code></div>
+<div class="lobby-players" id="lobby-players"></div>
+<button class="nav-btn primary" id="start-game-btn" disabled onclick="hostStartInterviews()">Waiting for players...</button>
+</div>
+</div>
+<!-- INTERVIEW -->
+<div class="screen" id="screen-interview">
+<div style="text-align:center;margin-bottom:32px;">
+<div class="round-badge">Round 1 — The Interviews</div>
+<h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.8rem;margin-top:8px;">Listen carefully...</h2>
+<p style="color:var(--text-dim);margin-top:4px;">Everyone pay attention. You will be quizzed on this.</p>
+</div>
+<div class="interview-host-card">
+<div class="interview-progress" id="interview-progress"></div>
+<div class="interviewee-name" id="interviewee-name"></div>
+<div style="color:var(--text-dim);font-size:0.9rem;margin-bottom:24px;">Ask them this question out loud:</div>
+<div class="interview-q-display" id="interview-q"></div>
+<div class="interview-answer-display" id="interview-a" onclick="editAnswer()">Click to type their answer</div>
+<div style="display:flex;gap:12px;justify-content:center;margin-top:24px;">
+<button class="nav-btn secondary" id="prev-q-btn" onclick="prevQ()">&#8592;</button>
+<button class="nav-btn primary" id="next-q-btn" onclick="nextQ()">Next &#8594;</button>
+</div>
+</div>
+</div>
+<!-- QUIZ -->
+<div class="screen" id="screen-quiz">
+<div class="scoreboard" id="scoreboard"></div>
+<div class="quiz-header">
+<div class="quiz-round-info" id="quiz-round-info">Question 1</div>
+<div class="quiz-timer" id="quiz-timer">20</div>
+</div>
+<div class="quiz-question-card">
+<div class="quiz-context" id="quiz-context"></div>
+<div class="quiz-question" id="quiz-question"></div>
+<div class="answers-waiting" id="answers-waiting"><span class="count" id="answers-count">0</span>answers submitted</div>
+</div>
+<div id="reveal-area"></div>
+<div style="text-align:center;margin-top:20px;">
+<button class="nav-btn primary" id="reveal-btn" style="display:none;" onclick="revealAnswers()">Reveal Answers &#127916;</button>
+<button class="nav-btn primary" id="next-quiz-btn" style="display:none;" onclick="nextQuizQuestion()">Next Question &#8594;</button>
+</div>
+</div>
+<!-- FINAL -->
+<div class="screen" id="screen-final">
+<div class="final-screen">
+<div class="winner-crown">&#128081;</div>
+<div class="winner-name" id="winner-name"></div>
+<div class="winner-title">Actually Listens To Their Colleagues</div>
+<div class="final-scores" id="final-scores"></div>
+<div style="margin-top:40px;"><button class="nav-btn secondary" onclick="location.reload()">Play Again</button></div>
+</div>
+</div>
+</div>
+<div id="confetti-container" style="position:fixed;inset:0;pointer-events:none;z-index:100;overflow:hidden"></div>
+<script>
+var API='';
+var roomCode='';
+var players=[];
+var eventSource=null;
+var interviewData=[];
+var currentPlayerIdx=0;
+var currentQIdx=0;
+var quizQuestions=[];
+var currentQuizIdx=0;
+var playerAnswers={};
+var scores={};
+var timerInterval=null;
+var timeLeft=20;
+
+var QUESTIONS=[
+"What is the last thing you Googled?",
+"What is a skill you have that nobody at work knows about?",
+"What is your most unpopular opinion?",
+"If you could only use one font for the rest of your life, what would it be?",
+"What is the worst piece of advice you have ever received?",
+"What would your autobiography be called?",
+"What is the most useless talent you have?",
+"What is a hill you would die on that has absolutely zero stakes?",
+"What is the strangest compliment you have ever received?",
+"What is something everyone else loves that you just do not get?",
+"What is your go-to karaoke song?",
+"What is the most recent rabbit hole you fell down?",
+"What is a movie or show you can quote way too much of?",
+"What is the pettiest thing that annoys you?",
+"What did you want to be when you were 10?",
+"What is the last thing that made you properly laugh?",
+"If you could instantly master one thing, what would it be?",
+"What is your hottest design take?",
+"What is the weirdest thing on your desk right now?",
+"What is a word you always misspell?"
+];
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});document.getElementById(id).classList.add('active')}
+
+async function init(){
+var res=await fetch(API+'/api/game/create',{method:'POST'});
+var data=await res.json();
+roomCode=data.roomCode;
+document.getElementById('room-code').textContent=roomCode;
+document.getElementById('join-url-text').textContent=location.origin+'/play.html';
+connectSSE();
+}
+
+function connectSSE(){
+eventSource=new EventSource(API+'/api/game/events/'+roomCode);
+eventSource.addEventListener('player_joined',function(e){
+var d=JSON.parse(e.data);
+players=d.players;
+renderLobby();
+});
+eventSource.addEventListener('answer_submitted',function(e){
+var d=JSON.parse(e.data);
+playerAnswers[d.player]=d.answer;
+document.getElementById('answers-count').textContent=Object.keys(playerAnswers).length;
+});
+}
+
+function renderLobby(){
+document.getElementById('lobby-players').innerHTML=players.map(function(p){return '<div class="lobby-chip">'+p+'</div>'}).join('');
+var btn=document.getElementById('start-game-btn');
+if(players.length>=2){btn.disabled=false;btn.textContent='Start Game ('+players.length+' players)'}
+}
+
+async function hostStartInterviews(){
+var shuffled=QUESTIONS.slice().sort(function(){return Math.random()-0.5});
+interviewData=players.map(function(player,i){return{player:player,questions:shuffled.slice(i*3,i*3+3),answers:['','','']}});
+await fetch(API+'/api/game/start-interviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roomCode:roomCode,interviewData:interviewData})});
+currentPlayerIdx=0;currentQIdx=0;
+showScreen('screen-interview');
+renderInterview();
+}
+
+function renderInterview(){
+var data=interviewData[currentPlayerIdx];
+document.getElementById('interviewee-name').textContent=data.player;
+document.getElementById('interview-q').textContent=data.questions[currentQIdx];
+document.getElementById('interview-a').textContent=data.answers[currentQIdx]||'Click to type their answer';
+var dots=data.questions.map(function(_,i){var cls='progress-dot';if(i<currentQIdx)cls+=' done';if(i===currentQIdx)cls+=' active';return '<div class="'+cls+'"></div>'}).join('');
+document.getElementById('interview-progress').innerHTML=dots;
+document.getElementById('prev-q-btn').style.visibility=(currentPlayerIdx===0&&currentQIdx===0)?'hidden':'visible';
+var isLastQ=currentQIdx===data.questions.length-1;
+var isLastPlayer=currentPlayerIdx===interviewData.length-1;
+var btn=document.getElementById('next-q-btn');
+if(isLastQ&&isLastPlayer)btn.innerHTML='Start Quiz! &#127919;';
+else if(isLastQ)btn.innerHTML='Next Person &#8594;';
+else btn.innerHTML='Next &#8594;';
+}
+
+function editAnswer(){
+var data=interviewData[currentPlayerIdx];
+var current=data.answers[currentQIdx];
+var answer=prompt('Type their answer:',current);
+if(answer!==null){data.answers[currentQIdx]=answer;document.getElementById('interview-a').textContent=answer||'Click to type their answer'}
+}
+
+function nextQ(){
+var data=interviewData[currentPlayerIdx];
+if(currentQIdx<data.questions.length-1){currentQIdx++}
+else if(currentPlayerIdx<interviewData.length-1){currentPlayerIdx++;currentQIdx=0}
+else{startQuiz();return}
+renderInterview();
+}
+
+function prevQ(){
+if(currentQIdx>0){currentQIdx--}
+else if(currentPlayerIdx>0){currentPlayerIdx--;currentQIdx=interviewData[currentPlayerIdx].questions.length-1}
+renderInterview();
+}
+
+async function startQuiz(){
+quizQuestions=[];
+interviewData.forEach(function(d){d.questions.forEach(function(q,i){if(d.answers[i])quizQuestions.push({aboutPlayer:d.player,question:q,correctAnswer:d.answers[i]})})});
+quizQuestions=quizQuestions.sort(function(){return Math.random()-0.5});
+players.forEach(function(p){scores[p]=0});
+currentQuizIdx=0;
+await fetch(API+'/api/game/start-quiz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roomCode:roomCode,quizQuestions:quizQuestions})});
+showScreen('screen-quiz');
+renderQuizQuestion();
+}
+
+function renderQuizQuestion(){
+var q=quizQuestions[currentQuizIdx];
+playerAnswers={};
+renderScoreboard();
+document.getElementById('quiz-round-info').textContent='Question '+(currentQuizIdx+1)+' of '+quizQuestions.length;
+document.getElementById('quiz-context').textContent='About '+q.aboutPlayer+'...';
+document.getElementById('quiz-question').textContent=q.question;
+document.getElementById('answers-count').textContent='0';
+document.getElementById('answers-waiting').style.display='block';
+document.getElementById('reveal-area').innerHTML='';
+document.getElementById('reveal-btn').style.display='none';
+document.getElementById('next-quiz-btn').style.display='none';
+fetch(API+'/api/game/send-question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roomCode:roomCode,questionIndex:currentQuizIdx})});
+startTimer();
+}
+
+function startTimer(){
+timeLeft=20;var el=document.getElementById('quiz-timer');el.textContent=timeLeft;el.classList.remove('urgent');
+clearInterval(timerInterval);
+timerInterval=setInterval(function(){timeLeft--;el.textContent=timeLeft;if(timeLeft<=5)el.classList.add('urgent');if(timeLeft<=0){clearInterval(timerInterval);timerUp()}},1000);
+}
+
+function timerUp(){
+document.getElementById('reveal-btn').style.display='inline-block';
+document.getElementById('answers-waiting').innerHTML='<span class="count">&#9200;</span>Time is up! Let us see who was listening...';
+}
+
+function revealAnswers(){
+clearInterval(timerInterval);
+document.getElementById('reveal-btn').style.display='none';
+document.getElementById('answers-waiting').style.display='none';
+var q=quizQuestions[currentQuizIdx];
+var correct=q.correctAnswer.toLowerCase().trim();
+var results={};
+var html='<div class="correct-answer-banner"><div class="label">The correct answer was</div><div class="answer">"'+q.correctAnswer+'"</div></div>';
+html+='<div class="reveal-grid">';
+players.forEach(function(p){
+if(p===q.aboutPlayer)return;
+var answer=playerAnswers[p]||'(no answer)';
+var isCorrect=answer.toLowerCase().trim()===correct||correct.includes(answer.toLowerCase().trim())||answer.toLowerCase().trim().includes(correct);
+if(isCorrect)scores[p]=(scores[p]||0)+1;
+results[p]={answer:answer,correct:isCorrect};
+html+='<div class="reveal-card '+(isCorrect?'correct-card':'wrong-card')+'"><div class="player-name">'+p+'</div><div class="player-answer">'+(isCorrect?'&#10003;':'&#10007;')+' "'+answer+'"</div></div>';
+});
+html+='</div>';
+document.getElementById('reveal-area').innerHTML=html;
+document.getElementById('next-quiz-btn').style.display='inline-block';
+renderScoreboard();
+fetch(API+'/api/game/reveal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roomCode:roomCode,questionIndex:currentQuizIdx,results:results,correctAnswer:q.correctAnswer})});
+}
+
+function nextQuizQuestion(){currentQuizIdx++;if(currentQuizIdx>=quizQuestions.length)showFinal();else renderQuizQuestion()}
+
+function renderScoreboard(){
+var maxScore=Math.max.apply(null,Object.values(scores).concat([0]));
+document.getElementById('scoreboard').innerHTML=players.map(function(p){var leading=scores[p]===maxScore&&maxScore>0;return '<div class="score-chip '+(leading?'leading':'')+'"><span class="name">'+p+'</span><span class="points">'+(scores[p]||0)+'</span></div>'}).join('');
+}
+
+function showFinal(){
+showScreen('screen-final');
+var sorted=players.slice().sort(function(a,b){return(scores[b]||0)-(scores[a]||0)});
+document.getElementById('winner-name').textContent=sorted[0];
+document.getElementById('final-scores').innerHTML=sorted.map(function(p,i){return '<div class="final-score-row"><span class="final-rank">'+(i+1)+'</span><span class="final-player-name">'+p+'</span><span class="final-points">'+(scores[p]||0)+' pts</span></div>'}).join('');
+launchConfetti();
+fetch(API+'/api/game/end',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roomCode:roomCode,scores:scores})});
+}
+
+function launchConfetti(){
+var container=document.getElementById('confetti-container');
+var colors=['#f7c948','#ff6b9d','#4ecdc4','#a855f7','#f59e0b','#3b82f6'];
+for(var i=0;i<80;i++){(function(i){setTimeout(function(){var piece=document.createElement('div');piece.className='confetti-piece';piece.style.left=Math.random()*100+'%';piece.style.background=colors[Math.floor(Math.random()*colors.length)];piece.style.width=(Math.random()*8+6)+'px';piece.style.height=(Math.random()*8+6)+'px';piece.style.borderRadius=Math.random()>0.5?'50%':'2px';piece.style.animationDuration=(Math.random()*2+2)+'s';container.appendChild(piece);setTimeout(function(){piece.remove()},4000)},i*30)})(i)}
+}
+
+document.addEventListener('keydown',function(e){
+if(e.key===' '||e.key==='ArrowRight'){var reveal=document.getElementById('reveal-btn');var next=document.getElementById('next-quiz-btn');if(reveal&&reveal.style.display!=='none')revealAnswers();else if(next&&next.style.display!=='none')nextQuizQuestion()}
+});
+
+init();
+</script>
+</body>
+</html>
