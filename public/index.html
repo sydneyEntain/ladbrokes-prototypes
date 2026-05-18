@@ -86,6 +86,7 @@
     .subtask-check { margin-right: 4px; }
     .card-remaining { font-size: 11px; color: #57606a; margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; }
     .empty-cell { color: #8c959f; font-size: 12px; text-align: center; padding: 20px 0; }
+    .card-warning { font-size: 10px; color: #d1242f; background: #ffebe9; padding: 3px 6px; border-radius: 4px; margin-top: 6px; display: inline-block; }
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
     .modal-overlay.active { display: flex; }
     .modal { background: #fff; border: 1px solid #d1d9e0; border-radius: 12px; padding: 24px; width: 520px; max-width: 90vw; max-height: 90vh; overflow-y: auto; }
@@ -270,6 +271,12 @@
   <script>
     const API = '';
     const DESIGNERS = ['unassigned', 'sydney', 'rohith', 'sai', 'nitin'];
+    const DESIGNER_TZ = {
+      sydney: 'Europe/London',
+      rohith: 'Asia/Kolkata',
+      sai: 'Asia/Kolkata',
+      nitin: 'Asia/Kolkata'
+    };
     const ROWS = [
       { key: 'now', label: 'Now', color: '#0969da' },
       { key: 'next', label: 'Next', color: '#9a6700' },
@@ -376,6 +383,23 @@
                 progressHtml += '</div>';
               }
 
+              // Warning: no update today after 4pm in designer's timezone
+              let warningHtml = '';
+              if (row.key === 'now' && p.designer !== 'unassigned' && p.status !== 'not_started') {
+                const tz = DESIGNER_TZ[p.designer];
+                if (tz) {
+                  const nowInTz = new Date().toLocaleString('en-CA', { timeZone: tz, hour12: false });
+                  const [datePart, timePart] = nowInTz.split(', ');
+                  const hour = parseInt(timePart.split(':')[0]);
+                  const todayInTz = datePart;
+                  const updates = p.dailyUpdates || [];
+                  const hasUpdateToday = updates.some(u => u.date === todayInTz);
+                  if (hour >= 16 && !hasUpdateToday) {
+                    warningHtml = '<div class="card-warning">⚠ No update today</div>';
+                  }
+                }
+              }
+
               html += `
                 <div class="card" ${canEdit ? `onclick="openModal('${p.id}')"` : ''}>
                   <div class="card-title">${esc(p.title)}</div>
@@ -385,6 +409,7 @@
                     ${p.eta ? `<span class="card-eta">ETA: ${formatDate(p.eta)}</span>` : ''}
                     ${jiraLink}
                   </div>
+                  ${warningHtml}
                   ${progressHtml}
                   ${p.subtasks && p.subtasks.length ? `<div class="card-subtasks">${p.subtasks.map(s => `<div class="subtask ${s.done ? 'done' : ''}"><span class="subtask-check">${s.done ? '☑' : '☐'}</span> ${esc(s.text)}</div>`).join('')}</div>` : ''}
                   ${p.remainingWork ? `<div class="card-remaining">📋 ${esc(p.remainingWork)}</div>` : ''}
@@ -415,7 +440,11 @@
         document.getElementById('f-jira').value = p.jira || '';
         document.getElementById('f-remaining').value = p.remainingWork || '';
         document.getElementById('f-pct').value = p.percentComplete || 0;
-        document.getElementById('f-daily-comment').value = '';
+        // Pre-fill today's update if one exists
+        const today = new Date().toISOString().split('T')[0];
+        const updates = p.dailyUpdates || [];
+        const todayUpdate = updates.length > 0 && updates[updates.length - 1].date === today ? updates[updates.length - 1] : null;
+        document.getElementById('f-daily-comment').value = todayUpdate ? todayUpdate.comment : '';
         currentSubtasks = (p.subtasks || []).map(s => ({...s}));
       } else {
         document.getElementById('f-title').value = '';
@@ -441,13 +470,21 @@
       if (!comment) return;
 
       const p = projects.find(x => x.id === editingId);
-      const updates = [...(p.dailyUpdates || []), { date: new Date().toISOString().split('T')[0], comment }];
+      const today = new Date().toISOString().split('T')[0];
+      let updates = [...(p.dailyUpdates || [])];
+
+      // If the last entry is from today, overwrite it; otherwise append
+      if (updates.length > 0 && updates[updates.length - 1].date === today) {
+        updates[updates.length - 1].comment = comment;
+      } else {
+        updates.push({ date: today, comment });
+      }
 
       await fetch(`${API}/api/projects/${editingId}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ dailyUpdates: updates, percentComplete: pct })
       });
-      document.getElementById('f-daily-comment').value = '';
+      document.getElementById('f-daily-comment').value = comment;
     }
 
     async function saveProject() {
