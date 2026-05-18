@@ -78,8 +78,8 @@
     .card-progress .pct { font-weight: 600; color: #0969da; }
     .card-progress .update-date { color: #57606a; font-size: 10px; margin-left: 6px; }
     .card-progress .update-text { color: #57606a; margin-top: 3px; }
-    .card-history-link { font-size: 10px; color: #0969da; cursor: pointer; margin-top: 3px; display: inline-block; }
-    .card-history-link:hover { text-decoration: underline; }
+    .card-history-link { font-size: 14px; cursor: pointer; margin-left: 6px; opacity: 0.6; transition: opacity 0.15s; }
+    .card-history-link:hover { opacity: 1; }
     .card-subtasks { margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; }
     .subtask { font-size: 11px; color: #1f2328; padding: 2px 0; }
     .subtask.done { color: #57606a; text-decoration: line-through; }
@@ -378,7 +378,7 @@
                   progressHtml += `<div class="update-text">${esc(latest.comment)}</div>`;
                 }
                 if (updates.length > 1) {
-                  progressHtml += `<span class="card-history-link" onclick="event.stopPropagation();showHistory('${p.id}')">View ${updates.length - 1} previous update${updates.length > 2 ? 's' : ''}</span>`;
+                  progressHtml += `<span class="card-history-link" onclick="event.stopPropagation();showHistory('${p.id}')" title="View previous updates">🕘</span>`;
                 }
                 progressHtml += '</div>';
               }
