@@ -74,11 +74,12 @@
     .priority-low { background: #eef1f5; color: #57606a; }
     .card-eta { font-size: 11px; color: #57606a; }
     .card-jira { font-size: 10px; color: #0969da; text-decoration: none; }
-    .card-progress { font-size: 11px; color: #1f2328; margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; display: flex; flex-wrap: wrap; align-items: center; }
+    .card-progress { font-size: 11px; color: #1f2328; margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; display: flex; align-items: flex-start; }
+    .card-progress .progress-left { flex: 1; }
     .card-progress .pct { font-weight: 600; color: #0969da; }
     .card-progress .update-date { color: #57606a; font-size: 10px; margin-left: 6px; }
-    .card-progress .update-text { color: #57606a; margin-top: 3px; width: 100%; }
-    .card-history-link { font-size: 14px; cursor: pointer; margin-left: auto; opacity: 0.6; transition: opacity 0.15s; }
+    .card-progress .update-text { color: #57606a; margin-top: 3px; }
+    .card-history-link { font-size: 14px; cursor: pointer; opacity: 0.6; transition: opacity 0.15s; flex-shrink: 0; padding-left: 8px; }
     .card-history-link:hover { opacity: 1; }
     .card-subtasks { margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; }
     .subtask { font-size: 11px; color: #1f2328; padding: 2px 0; }
@@ -379,11 +380,12 @@
               let progressHtml = '';
               if (latest || p.percentComplete) {
                 const pct = p.percentComplete || 0;
-                progressHtml += `<div class="card-progress"><span class="pct">${pct}%</span>`;
+                progressHtml += `<div class="card-progress"><div class="progress-left"><span class="pct">${pct}%</span>`;
                 if (latest) {
                   progressHtml += `<span class="update-date">${formatDateShort(latest.date)}</span>`;
                   progressHtml += `<div class="update-text">${esc(latest.comment)}</div>`;
                 }
+                progressHtml += '</div>';
                 if (updates.length > 1) {
                   progressHtml += `<span class="card-history-link" onclick="event.stopPropagation();showHistory('${p.id}')" title="View previous updates">🕘</span>`;
                 }
