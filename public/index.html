@@ -42,18 +42,26 @@
     .btn-secondary:hover { background: #d1d9e0; }
     .btn-sm { padding: 4px 8px; font-size: 11px; }
     .grid-wrapper { padding: 24px; overflow: auto; max-height: calc(100vh - 70px); position: relative; }
+    .grid-header-row {
+      display: grid; grid-template-columns: 100px repeat(5, 1fr);
+      gap: 1px; background: #d1d9e0; position: sticky; top: 0; z-index: 20;
+      border-radius: 10px 10px 0 0; overflow: hidden;
+    }
+    .grid-header-row .grid-header {
+      background: #eef1f5; padding: 14px 12px; font-size: 13px; font-weight: 600;
+      text-align: center; text-transform: uppercase; letter-spacing: 0.5px; color: #1f2328;
+    }
     .grid-table {
       display: grid; grid-template-columns: 100px repeat(5, 1fr);
-      gap: 1px; background: #d1d9e0; border-radius: 10px; min-width: 900px;
+      gap: 1px; background: #d1d9e0; border-radius: 0 0 10px 10px; min-width: 900px; overflow: hidden;
     }
     .grid-header {
       background: #eef1f5; padding: 14px 12px; font-size: 13px; font-weight: 600;
       text-align: center; text-transform: uppercase; letter-spacing: 0.5px; color: #1f2328;
-      position: sticky; top: 0; z-index: 20;
     }
     .grid-header.designer-col { color: #0969da; }
     .grid-header.row-label { display: flex; align-items: center; justify-content: center; color: #57606a; }
-    .grid-cell { background: #fff; padding: 10px; min-height: 120px; display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1; }
+    .grid-cell { background: #fff; padding: 10px; min-height: 120px; display: flex; flex-direction: column; gap: 8px; }
     .grid-cell.row-now { background: #eff8ff; }
     .grid-cell.row-next { background: #fff9e6; }
     .grid-cell.row-later { background: #f6f8fa; }
@@ -172,6 +180,7 @@
       </div>
     </header>
     <div class="grid-wrapper">
+      <div class="grid-header-row" id="grid-header-row"></div>
       <div class="grid-table" id="grid-table"></div>
     </div>
   </div>
@@ -370,7 +379,10 @@
     // Render
     function render() {
       const grid = document.getElementById('grid-table');
-      let html = '<div class="grid-header"></div>';
+      const headerRow = document.getElementById('grid-header-row');
+
+      // Sticky header row
+      let headerHtml = '<div class="grid-header"></div>';
       DESIGNERS.forEach(d => {
         const style = d === 'unassigned' ? 'color:#bc4c00' : '';
         let capacityHtml = '';
@@ -382,9 +394,12 @@
             capacityHtml = `<span class="capacity-badge ${cls}">${totalDays}d queued</span>`;
           }
         }
-        html += `<div class="grid-header designer-col" style="${style}">${capitalize(d)}${capacityHtml}</div>`;
+        headerHtml += `<div class="grid-header designer-col" style="${style}">${capitalize(d)}${capacityHtml}</div>`;
       });
+      headerRow.innerHTML = headerHtml;
 
+      // Data rows
+      let html = '';
       ROWS.forEach(row => {
         html += `<div class="grid-header row-label"><span style="color:${row.color}">${row.label}</span></div>`;
         DESIGNERS.forEach(designer => {
