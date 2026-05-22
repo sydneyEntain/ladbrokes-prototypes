@@ -94,6 +94,12 @@
     .subtask.done { color: #57606a; text-decoration: line-through; }
     .subtask-check { margin-right: 4px; }
     .card-remaining { font-size: 11px; color: #57606a; margin-top: 6px; border-top: 1px solid #d1d9e0; padding-top: 6px; }
+    .card-accordion { margin-top: 6px; }
+    .card-accordion summary { font-size: 11px; color: #0969da; cursor: pointer; list-style: none; }
+    .card-accordion summary::-webkit-details-marker { display: none; }
+    .card-accordion summary::before { content: '▸ '; }
+    .card-accordion[open] summary::before { content: '▾ '; }
+    .card-accordion-content { margin-top: 6px; padding-top: 6px; border-top: 1px solid #d1d9e0; }
     .empty-cell { color: #8c959f; font-size: 12px; text-align: center; padding: 20px 0; }
     .card-warning { font-size: 10px; color: #d1242f; background: #ffebe9; padding: 3px 6px; border-radius: 4px; margin-top: 6px; display: inline-block; }
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
@@ -465,7 +471,29 @@
                 }
               }
 
-              html += `
+              if (p.status === 'complete') {
+                // Completed cards: show title + status + date, rest in accordion
+                html += `
+                <div class="card" ${canEdit ? `onclick="openModal('${p.id}')"` : ''}>
+                  <div class="card-title">${esc(p.title)}</div>
+                  <div class="card-meta">
+                    <span class="card-status status-${p.status}">${statusLabel}</span>
+                    ${p.eta ? `<span class="card-eta">${formatDate(p.eta)}</span>` : ''}
+                  </div>
+                  <details class="card-accordion" onclick="event.stopPropagation();">
+                    <summary>Details</summary>
+                    <div class="card-accordion-content">
+                      ${p.priority && p.priority !== 'none' ? `<span class="card-priority priority-${p.priority}">${p.priority}</span>` : ''}
+                      ${jiraLink}
+                      ${progressHtml}
+                      ${p.subtasks && p.subtasks.length ? `<div class="card-subtasks">${p.subtasks.map(s => `<div class="subtask ${s.done ? 'done' : ''}"><span class="subtask-check">${s.done ? '☑' : '☐'}</span> ${esc(s.text)}</div>`).join('')}</div>` : ''}
+                      ${p.remainingWork ? `<div class="card-remaining">📋 ${esc(p.remainingWork)}</div>` : ''}
+                      ${p.sydneyNotes ? `<div class="card-remaining" style="color:#0969da;">💬 ${esc(p.sydneyNotes)}</div>` : ''}
+                    </div>
+                  </details>
+                </div>`;
+              } else {
+                html += `
                 <div class="card" ${canEdit ? `onclick="openModal('${p.id}')"` : ''}>
                   <div class="card-title">${esc(p.title)}</div>
                   <div class="card-meta">
@@ -481,6 +509,7 @@
                   ${p.remainingWork ? `<div class="card-remaining">📋 ${esc(p.remainingWork)}</div>` : ''}
                   ${p.sydneyNotes ? `<div class="card-remaining" style="color:#0969da;">💬 ${esc(p.sydneyNotes)}</div>` : ''}
                 </div>`;
+              }
             });
           }
           html += '</div>';
