@@ -41,10 +41,10 @@
     .btn-secondary { background: #eef1f5; color: #1f2328; border: 1px solid #d1d9e0; }
     .btn-secondary:hover { background: #d1d9e0; }
     .btn-sm { padding: 4px 8px; font-size: 11px; }
-    .grid-wrapper { padding: 24px; overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 70px); }
+    .grid-wrapper { padding: 24px; overflow: auto; max-height: calc(100vh - 70px); position: relative; }
     .grid-table {
       display: grid; grid-template-columns: 100px repeat(5, 1fr);
-      gap: 1px; background: #d1d9e0; border-radius: 10px; overflow: hidden; min-width: 900px;
+      gap: 1px; background: #d1d9e0; border-radius: 10px; min-width: 900px;
     }
     .grid-header {
       background: #eef1f5; padding: 14px 12px; font-size: 13px; font-weight: 600;
@@ -233,6 +233,10 @@
       <div class="form-group">
         <label>Remaining Work / Blockers</label>
         <textarea id="f-remaining" placeholder="What's left to do?"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Notes from Sydney</label>
+        <textarea id="f-sydney-notes" placeholder="Notes for the designer..."></textarea>
       </div>
 
       <!-- Daily Update -->
@@ -458,6 +462,7 @@
                   ${progressHtml}
                   ${p.subtasks && p.subtasks.length ? `<div class="card-subtasks">${p.subtasks.map(s => `<div class="subtask ${s.done ? 'done' : ''}"><span class="subtask-check">${s.done ? '☑' : '☐'}</span> ${esc(s.text)}</div>`).join('')}</div>` : ''}
                   ${p.remainingWork ? `<div class="card-remaining">📋 ${esc(p.remainingWork)}</div>` : ''}
+                  ${p.sydneyNotes ? `<div class="card-remaining" style="color:#0969da;">💬 ${esc(p.sydneyNotes)}</div>` : ''}
                 </div>`;
             });
           }
@@ -486,6 +491,7 @@
         document.getElementById('f-eta').value = p.eta || '';
         document.getElementById('f-jira').value = p.jira || '';
         document.getElementById('f-remaining').value = p.remainingWork || '';
+        document.getElementById('f-sydney-notes').value = p.sydneyNotes || '';
         document.getElementById('f-pct').value = p.percentComplete || 0;
         // Pre-fill today's update if one exists
         const today = new Date().toISOString().split('T')[0];
@@ -506,6 +512,7 @@
         document.getElementById('f-eta').value = '';
         document.getElementById('f-jira').value = '';
         document.getElementById('f-remaining').value = '';
+        document.getElementById('f-sydney-notes').value = '';
         currentSubtasks = [];
       }
       renderSubtasks();
@@ -561,6 +568,7 @@
         eta: document.getElementById('f-eta').value,
         jira: document.getElementById('f-jira').value,
         remainingWork: document.getElementById('f-remaining').value,
+        sydneyNotes: document.getElementById('f-sydney-notes').value,
         subtasks: currentSubtasks,
         percentComplete: parseInt(document.getElementById('f-pct')?.value) || undefined
       };
