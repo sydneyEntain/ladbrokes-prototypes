@@ -399,7 +399,9 @@
           cellProjects.sort((a, b) => {
             const sa = statusOrder[a.status] ?? 3, sb = statusOrder[b.status] ?? 3;
             if (sa !== sb) return sa - sb;
-            return (priorityOrder[a.priority || 'none'] || 4) - (priorityOrder[b.priority || 'none'] || 4);
+            const pa = priorityOrder[a.priority] ?? 4, pb = priorityOrder[b.priority] ?? 4;
+            if (pa !== pb) return pa - pb;
+            return (a.title || '').localeCompare(b.title || '');
           });
 
           html += `<div class="grid-cell row-${row.key}">`;
