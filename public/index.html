@@ -41,11 +41,11 @@
     .btn-secondary { background: #eef1f5; color: #1f2328; border: 1px solid #d1d9e0; }
     .btn-secondary:hover { background: #d1d9e0; }
     .btn-sm { padding: 4px 8px; font-size: 11px; }
-    .grid-wrapper { padding: 24px; overflow: auto; max-height: calc(100vh - 70px); position: relative; }
+    .grid-wrapper { padding: 0 24px 24px 24px; overflow: auto; max-height: calc(100vh - 70px); position: relative; }
     .grid-header-row {
       display: grid; grid-template-columns: 100px repeat(5, 1fr);
       gap: 1px; background: #d1d9e0; position: sticky; top: 0; z-index: 20;
-      border-radius: 10px 10px 0 0; overflow: hidden;
+      border-radius: 10px 10px 0 0; margin: 0 24px;
     }
     .grid-header-row .grid-header {
       background: #eef1f5; padding: 14px 12px; font-size: 13px; font-weight: 600;
@@ -179,8 +179,8 @@
         <button class="btn btn-secondary" onclick="doLogout()">Logout</button>
       </div>
     </header>
+    <div class="grid-header-row" id="grid-header-row"></div>
     <div class="grid-wrapper">
-      <div class="grid-header-row" id="grid-header-row"></div>
       <div class="grid-table" id="grid-table"></div>
     </div>
   </div>
