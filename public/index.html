@@ -49,11 +49,11 @@
     .grid-header {
       background: #eef1f5; padding: 14px 12px; font-size: 13px; font-weight: 600;
       text-align: center; text-transform: uppercase; letter-spacing: 0.5px; color: #1f2328;
-      position: sticky; top: 0; z-index: 10;
+      position: sticky; top: 0; z-index: 20;
     }
     .grid-header.designer-col { color: #0969da; }
     .grid-header.row-label { display: flex; align-items: center; justify-content: center; color: #57606a; }
-    .grid-cell { background: #fff; padding: 10px; min-height: 120px; display: flex; flex-direction: column; gap: 8px; }
+    .grid-cell { background: #fff; padding: 10px; min-height: 120px; display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1; }
     .grid-cell.row-now { background: #eff8ff; }
     .grid-cell.row-next { background: #fff9e6; }
     .grid-cell.row-later { background: #f6f8fa; }
