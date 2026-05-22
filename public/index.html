@@ -125,6 +125,20 @@
     .history-entry:last-child { border-bottom: none; }
     .history-date { font-size: 11px; color: #57606a; font-weight: 600; }
     .history-text { font-size: 13px; color: #1f2328; margin-top: 3px; }
+    /* Capacity indicator */
+    .capacity-badge { font-size: 10px; color: #57606a; font-weight: 400; display: block; margin-top: 4px; }
+    .capacity-badge.heavy { color: #d1242f; }
+    .capacity-badge.moderate { color: #9a6700; }
+    .capacity-badge.light { color: #1a7f37; }
+    /* Days remaining on card */
+    .card-days { font-size: 10px; color: #57606a; background: #eef1f5; padding: 2px 6px; border-radius: 4px; }
+    /* Friday wrap-up section */
+    .friday-section { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+    .friday-section label { font-size: 13px; color: #6d5200; margin-bottom: 4px; display: block; font-weight: 600; }
+    .friday-section textarea { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #d1d9e0; font-size: 13px; min-height: 50px; resize: vertical; }
+    .friday-inputs { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .friday-inputs input { width: 60px; text-align: center; padding: 6px; border-radius: 6px; border: 1px solid #d1d9e0; font-size: 13px; }
+    .friday-inputs span { font-size: 13px; color: #6d5200; }
     /* Settings panel */
     #settings-panel { display: none; position: fixed; right: 0; top: 0; bottom: 0; width: 320px; background: #fff; border-left: 1px solid #d1d9e0; padding: 24px; z-index: 90; overflow-y: auto; }
     #settings-panel.active { display: block; }
@@ -230,6 +244,18 @@
         </div>
         <textarea id="f-daily-comment" placeholder="What did you accomplish today?" style="width:100%;padding:8px 12px;border-radius:6px;border:1px solid #d1d9e0;font-size:13px;min-height:50px;resize:vertical;"></textarea>
         <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="submitDailyUpdate()">Add Update</button>
+      </div>
+
+      <!-- Friday Wrap-up -->
+      <div class="friday-section" id="friday-section" style="display:none;">
+        <label>📅 Friday Wrap-up</label>
+        <textarea id="f-friday-remaining" placeholder="What's left to do on this task?"></textarea>
+        <div class="friday-inputs">
+          <input type="number" id="f-days-remaining" min="0" placeholder="0">
+          <span>days needed next week</span>
+        </div>
+        <textarea id="f-friday-blockers" placeholder="Any blockers going into next week?" style="margin-top:8px;width:100%;padding:8px 12px;border-radius:6px;border:1px solid #d1d9e0;font-size:13px;min-height:40px;resize:vertical;"></textarea>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="submitFridayWrapup()">Save Wrap-up</button>
       </div>
 
       <!-- Subtasks -->
@@ -343,7 +369,16 @@
       let html = '<div class="grid-header"></div>';
       DESIGNERS.forEach(d => {
         const style = d === 'unassigned' ? 'color:#bc4c00' : '';
-        html += `<div class="grid-header designer-col" style="${style}">${capitalize(d)}</div>`;
+        let capacityHtml = '';
+        if (d !== 'unassigned') {
+          const nowTasks = projects.filter(p => p.designer === d && p.lane === 'now' && p.status !== 'complete');
+          const totalDays = nowTasks.reduce((sum, p) => sum + (p.daysRemaining || 0), 0);
+          if (totalDays > 0) {
+            const cls = totalDays >= 8 ? 'heavy' : totalDays >= 4 ? 'moderate' : 'light';
+            capacityHtml = `<span class="capacity-badge ${cls}">${totalDays}d queued</span>`;
+          }
+        }
+        html += `<div class="grid-header designer-col" style="${style}">${capitalize(d)}${capacityHtml}</div>`;
       });
 
       ROWS.forEach(row => {
@@ -416,6 +451,7 @@
                     <span class="card-status status-${p.status}">${statusLabel}</span>
                     ${p.priority && p.priority !== 'none' ? `<span class="card-priority priority-${p.priority}">${p.priority}</span>` : ''}
                     ${p.eta ? `<span class="card-eta">ETA: ${formatDate(p.eta)}</span>` : ''}
+                    ${p.daysRemaining ? `<span class="card-days">${p.daysRemaining}d left</span>` : ''}
                     ${jiraLink}
                   </div>
                   ${warningHtml}
@@ -437,6 +473,8 @@
       document.getElementById('modal-title').textContent = id ? 'Edit Project' : 'Add Project';
       document.getElementById('delete-btn').style.display = id ? 'inline-block' : 'none';
       document.getElementById('daily-update-section').style.display = id ? 'block' : 'none';
+      const isFriday = new Date().getDay() === 5;
+      document.getElementById('friday-section').style.display = (id && isFriday) ? 'block' : 'none';
 
       if (id) {
         const p = projects.find(x => x.id === id);
@@ -454,6 +492,10 @@
         const updates = p.dailyUpdates || [];
         const todayUpdate = updates.length > 0 && updates[updates.length - 1].date === today ? updates[updates.length - 1] : null;
         document.getElementById('f-daily-comment').value = todayUpdate ? todayUpdate.comment : '';
+        // Friday fields
+        document.getElementById('f-days-remaining').value = p.daysRemaining || '';
+        document.getElementById('f-friday-remaining').value = p.fridayRemaining || '';
+        document.getElementById('f-friday-blockers').value = p.fridayBlockers || '';
         currentSubtasks = (p.subtasks || []).map(s => ({...s}));
       } else {
         document.getElementById('f-title').value = '';
@@ -495,6 +537,18 @@
         body: JSON.stringify({ dailyUpdates: updates, percentComplete: pct })
       });
       document.getElementById('f-daily-comment').value = comment;
+    }
+
+    async function submitFridayWrapup() {
+      if (!editingId) return;
+      const daysRemaining = parseInt(document.getElementById('f-days-remaining').value) || 0;
+      const fridayRemaining = document.getElementById('f-friday-remaining').value.trim();
+      const fridayBlockers = document.getElementById('f-friday-blockers').value.trim();
+
+      await fetch(`${API}/api/projects/${editingId}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ daysRemaining, fridayRemaining, fridayBlockers })
+      });
     }
 
     async function saveProject() {
