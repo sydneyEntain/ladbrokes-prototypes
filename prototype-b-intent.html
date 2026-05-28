@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototype B: Intent-Based Paths | Ladbrokes Reimagined</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #000000;
+            --bg-card: #111111;
+            --bg-surface: #1a1a1a;
+            --bg-input: #222222;
+            --red: #E4002B;
+            --red-hover: #ff1a3d;
+            --white: #ffffff;
+            --grey-100: #f5f5f5;
+            --grey-200: #e0e0e0;
+            --grey-400: #999999;
+            --grey-500: #777777;
+            --grey-600: #555555;
+            --grey-800: #333333;
+            --green: #4caf50;
+            --border: #2a2a2a;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--white);
+            min-height: 100vh;
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mode-toggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 2px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px;
+        }
+        .mode-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: var(--grey-400);
+            transition: all 0.2s;
+        }
+        .mode-btn.active { background: var(--red); color: var(--white); }
+
+        .prototype-label {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--red);
+            z-index: 1000;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Search Overlay */
+        .search-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-primary);
+            z-index: 2000;
+            max-width: 430px;
+            margin: 0 auto;
+            flex-direction: column;
+        }
+        .search-overlay.open { display: flex; }
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .search-input {
+            flex: 1;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: var(--white);
+            outline: none;
+            font-family: inherit;
+        }
+        .search-input::placeholder { color: var(--grey-600); }
+        .search-input:focus { border-color: var(--red); }
+        .search-cancel {
+            font-size: 13px;
+            color: var(--red);
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .search-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .search-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--grey-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        .search-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .search-result:hover { border-color: var(--red); }
+        .search-result-info { flex: 1; }
+        .search-result-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 2px;
+        }
+        .search-result-meta {
+            font-size: 11px;
+            color: var(--grey-500);
+        }
+        .search-result-odds {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--red);
+        }
+        .search-recent {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .search-chip {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--grey-200);
+            cursor: pointer;
+        }
+        .search-chip:hover { border-color: var(--red); }
+
+        /* Header */
+        .header {
+            padding: 50px 16px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .greeting {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 4px;
+        }
+        .greeting-sub {
+            font-size: 13px;
+            color: var(--grey-400);
+        }
+
+        /* Intent Grid */
+        .intent-grid {
+            padding: 16px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .intent-grid::-webkit-scrollbar { display: none; }
+        .intent-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            position: relative;
+            min-width: 110px;
+            max-width: 110px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .intent-card:hover { border-color: var(--red); }
+        .intent-card.wide {
+            min-width: 110px;
+            max-width: 110px;
+        }
+        .intent-emoji {
+            font-size: 22px;
+            margin-bottom: auto;
+            padding-bottom: 12px;
+        }
+        .intent-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 3px;
+        }
+        .intent-desc {
+            font-size: 10px;
+            color: var(--grey-500);
+            line-height: 1.3;
+        }
+        .intent-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--red);
+            color: var(--white);
+            font-size: 8px;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        /* Onboarding (new bettor) */
+        .onboarding {
+            display: none;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+        body.new-bettor .onboarding { display: block; }
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--grey-400);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .steps {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+        }
+        .steps::-webkit-scrollbar { display: none; }
+        .step-card {
+            min-width: 180px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+        }
+        .step-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .step-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 4px;
+        }
+        .step-desc {
+            font-size: 11px;
+            color: var(--grey-500);
+            line-height: 1.3;
+        }
+
+        /* Quick Actions (returning) */
+        .quick-actions {
+            display: none;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+        body.returning-bettor .quick-actions { display: block; }
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .action-item:hover { border-color: var(--red); }
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            background: var(--bg-surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .action-content { flex: 1; }
+        .action-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--white);
+        }
+        .action-sub {
+            font-size: 11px;
+            color: var(--grey-500);
+        }
+        .action-arrow {
+            color: var(--grey-600);
+            font-size: 16px;
+        }
+
+        /* Recent bets (returning) */
+        .recent {
+            display: none;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+        body.returning-bettor .recent { display: block; }
+        .bet-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        .bet-info { flex: 1; }
+        .bet-match {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 2px;
+        }
+        .bet-detail {
+            font-size: 11px;
+            color: var(--grey-500);
+        }
+        .bet-status {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 3px;
+        }
+        .status-won { background: rgba(76,175,80,0.15); color: var(--green); }
+        .status-pending { background: rgba(255,255,255,0.08); color: var(--grey-200); }
+        .status-lost { background: rgba(228,0,43,0.1); color: var(--red); }
+
+        /* Suggestions (returning) */
+        .suggestions {
+            display: none;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+        body.returning-bettor .suggestions { display: block; }
+        .suggestion-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--red);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+        .suggestion-reason {
+            font-size: 10px;
+            color: var(--red);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .suggestion-match {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 3px;
+        }
+        .suggestion-detail {
+            font-size: 11px;
+            color: var(--grey-500);
+            margin-bottom: 10px;
+        }
+        .suggestion-odds {
+            display: flex;
+            gap: 6px;
+        }
+        .sug-odd {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--white);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .sug-odd:hover { border-color: var(--red); }
+
+        .spacer { height: 100px; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 20px;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            opacity: 0.5;
+        }
+        .nav-item.active { opacity: 1; }
+        .nav-icon { font-size: 18px; }
+        .nav-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+    </style>
+</head>
+<body class="new-bettor">
+    <div class="prototype-label">Prototype B · Intent</div>
+    <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('new')">New</button>
+        <button class="mode-btn" onclick="setMode('returning')">Returning</button>
+    </div>
+
+    <div class="header">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div class="logo">Ladbrokes</div>
+            <div style="width:32px;height:32px;border-radius:4px;background:var(--bg-surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;" onclick="openSearch()">🔍</div>
+        </div>
+        <div class="greeting" id="greeting">What are you looking for?</div>
+        <div class="greeting-sub" id="greetingSub">Choose how you want to bet today</div>
+    </div>
+
+    <!-- Search Overlay -->
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-header">
+            <input class="search-input" id="searchInput" type="text" placeholder="Search events, teams, players..." autofocus>
+            <span class="search-cancel" onclick="closeSearch()">Cancel</span>
+        </div>
+        <div class="search-body">
+            <div id="searchDefault">
+                <div class="search-section-title">Recent Searches</div>
+                <div class="search-recent">
+                    <div class="search-chip">Arsenal</div>
+                    <div class="search-chip">Champions League</div>
+                    <div class="search-chip">Cheltenham</div>
+                </div>
+                <div class="search-section-title">Popular Right Now</div>
+                <div class="search-result">
+                    <div class="search-result-info">
+                        <div class="search-result-title">Arsenal vs Chelsea</div>
+                        <div class="search-result-meta">Premier League · Live 67'</div>
+                    </div>
+                    <div class="search-result-odds">1.45</div>
+                </div>
+                <div class="search-result">
+                    <div class="search-result-info">
+                        <div class="search-result-title">Djokovic vs Sinner</div>
+                        <div class="search-result-meta">Roland Garros · Semi-Final · Live</div>
+                    </div>
+                    <div class="search-result-odds">1.80</div>
+                </div>
+                <div class="search-result">
+                    <div class="search-result-info">
+                        <div class="search-result-title">Man United vs Liverpool</div>
+                        <div class="search-result-meta">Premier League · Tomorrow 15:00</div>
+                    </div>
+                    <div class="search-result-odds">3.20</div>
+                </div>
+            </div>
+            <div id="searchResults" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- Intent Grid -->
+    <div class="intent-grid">
+        <div class="intent-card">
+            <div class="intent-badge">12 LIVE</div>
+            <div class="intent-emoji">📺</div>
+            <div class="intent-title">Watch & Bet</div>
+            <div class="intent-desc">Live streaming events.</div>
+        </div>
+        <div class="intent-card">
+            <div class="intent-emoji">⚡</div>
+            <div class="intent-title">Quick Bet</div>
+            <div class="intent-desc">Simple yes/no. Fast results.</div>
+        </div>
+        <div class="intent-card">
+            <div class="intent-emoji">🔥</div>
+            <div class="intent-title">Popular</div>
+            <div class="intent-desc">What everyone's on.</div>
+        </div>
+        <div class="intent-card">
+            <div class="intent-emoji">🎓</div>
+            <div class="intent-title">Learn & Bet</div>
+            <div class="intent-desc">Guided with tips.</div>
+        </div>
+        <div class="intent-card">
+            <div class="intent-emoji">❤️</div>
+            <div class="intent-title">Favourites</div>
+            <div class="intent-desc">Your teams.</div>
+        </div>
+    </div>
+
+    <!-- Onboarding (New) -->
+    <div class="onboarding">
+        <div class="section-title">Getting Started</div>
+        <div class="steps">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-title">Pick a sport</div>
+                <div class="step-desc">Start with what you know — football, racing, tennis.</div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <div class="step-title">Try a simple bet</div>
+                <div class="step-desc">Who wins? Yes or no? Start with the basics.</div>
+            </div>
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <div class="step-title">Set your limits</div>
+                <div class="step-desc">Choose a budget. We'll help you stick to it.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions (Returning) -->
+    <div class="quick-actions">
+        <div class="section-title">Quick Actions</div>
+        <div class="action-item">
+            <div class="action-icon">🔄</div>
+            <div class="action-content">
+                <div class="action-title">Repeat last bet</div>
+                <div class="action-sub">Arsenal to win @ 1.85 · £10</div>
+            </div>
+            <div class="action-arrow">›</div>
+        </div>
+        <div class="action-item">
+            <div class="action-icon">📊</div>
+            <div class="action-content">
+                <div class="action-title">Your Bet Builder</div>
+                <div class="action-sub">3 selections saved</div>
+            </div>
+            <div class="action-arrow">›</div>
+        </div>
+        <div class="action-item">
+            <div class="action-icon">💰</div>
+            <div class="action-content">
+                <div class="action-title">Cash out available</div>
+                <div class="action-sub">1 bet · £14.50 available</div>
+            </div>
+            <div class="action-arrow">›</div>
+        </div>
+    </div>
+
+    <!-- Recent (Returning) -->
+    <div class="recent">
+        <div class="section-title">Recent Bets</div>
+        <div class="bet-item">
+            <div class="bet-info">
+                <div class="bet-match">Arsenal vs Chelsea</div>
+                <div class="bet-detail">Arsenal to win · £10 @ 1.85</div>
+            </div>
+            <div class="bet-status status-pending">Pending</div>
+        </div>
+        <div class="bet-item">
+            <div class="bet-info">
+                <div class="bet-match">Djokovic vs Alcaraz</div>
+                <div class="bet-detail">Djokovic · £5 @ 2.10</div>
+            </div>
+            <div class="bet-status status-won">Won +£5.50</div>
+        </div>
+        <div class="bet-item">
+            <div class="bet-info">
+                <div class="bet-match">3:30 Cheltenham</div>
+                <div class="bet-detail">Frankel Jr E/W · £5 @ 6.00</div>
+            </div>
+            <div class="bet-status status-lost">Lost</div>
+        </div>
+    </div>
+
+    <!-- Suggestions (Returning) -->
+    <div class="suggestions">
+        <div class="section-title">Suggested For You</div>
+        <div class="suggestion-card">
+            <div class="suggestion-reason">Because you follow Arsenal</div>
+            <div class="suggestion-match">Arsenal vs Man United</div>
+            <div class="suggestion-detail">Saturday 15:00 · Premier League</div>
+            <div class="suggestion-odds">
+                <div class="sug-odd">Arsenal 1.85</div>
+                <div class="sug-odd">Draw 3.60</div>
+                <div class="sug-odd">Man Utd 4.20</div>
+            </div>
+        </div>
+        <div class="suggestion-card">
+            <div class="suggestion-reason">Because you bet on Djokovic</div>
+            <div class="suggestion-match">Djokovic vs Sinner</div>
+            <div class="suggestion-detail">Friday 14:00 · Roland Garros Semi-Final</div>
+            <div class="suggestion-odds">
+                <div class="sug-odd">Djokovic 2.40</div>
+                <div class="sug-odd">Sinner 1.60</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">Home</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">⚡</div>
+            <div class="nav-label">In-Play</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">My Bets</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">🎁</div>
+            <div class="nav-label">Promos</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">≡</div>
+            <div class="nav-label">Menu</div>
+        </div>
+    </div>
+
+    <script>
+        function setMode(mode) {
+            document.body.className = mode === 'new' ? 'new-bettor' : 'returning-bettor';
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            const g = document.getElementById('greeting');
+            const s = document.getElementById('greetingSub');
+            if (mode === 'returning') {
+                g.textContent = 'Welcome back, Alex';
+                s.textContent = '1 pending bet · 3 new suggestions';
+            } else {
+                g.textContent = 'What are you looking for?';
+                s.textContent = 'Choose how you want to bet today';
+            }
+        }
+
+        const mockEvents = [
+            { title: 'Arsenal vs Chelsea', meta: 'Premier League · Live 67\'', odds: '1.45' },
+            { title: 'Arsenal vs Man United', meta: 'Premier League · Saturday 15:00', odds: '1.85' },
+            { title: 'Man United vs Liverpool', meta: 'Premier League · Tomorrow 15:00', odds: '3.20' },
+            { title: 'Liverpool vs Man City', meta: 'Premier League · Sunday 16:30', odds: '2.60' },
+            { title: 'Djokovic vs Sinner', meta: 'Roland Garros · Semi-Final · Live', odds: '1.80' },
+            { title: 'Djokovic vs Alcaraz', meta: 'Wimbledon · Final · July 14', odds: '2.10' },
+            { title: 'England vs Australia', meta: 'The Ashes · 3rd Test · Friday', odds: '1.90' },
+            { title: 'Cheltenham Gold Cup', meta: 'Horse Racing · March 14', odds: '5.00' },
+            { title: 'Tyson Fury vs Oleksandr Usyk', meta: 'Boxing · Heavyweight · Dec 21', odds: '2.25' },
+            { title: 'Real Madrid vs Barcelona', meta: 'La Liga · Saturday 20:00', odds: '2.40' },
+        ];
+
+        function openSearch() {
+            document.getElementById('searchOverlay').classList.add('open');
+            setTimeout(() => document.getElementById('searchInput').focus(), 100);
+        }
+        function closeSearch() {
+            document.getElementById('searchOverlay').classList.remove('open');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchDefault').style.display = 'block';
+            document.getElementById('searchResults').style.display = 'none';
+        }
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const q = e.target.value.toLowerCase().trim();
+            const resultsEl = document.getElementById('searchResults');
+            const defaultEl = document.getElementById('searchDefault');
+            if (!q) {
+                defaultEl.style.display = 'block';
+                resultsEl.style.display = 'none';
+                return;
+            }
+            defaultEl.style.display = 'none';
+            resultsEl.style.display = 'block';
+            const matches = mockEvents.filter(ev => ev.title.toLowerCase().includes(q) || ev.meta.toLowerCase().includes(q));
+            if (matches.length === 0) {
+                resultsEl.innerHTML = '<div style="color:var(--grey-500);font-size:13px;padding:20px 0;text-align:center;">No results for "' + e.target.value + '"</div>';
+            } else {
+                resultsEl.innerHTML = '<div class="search-section-title">' + matches.length + ' result' + (matches.length > 1 ? 's' : '') + '</div>' +
+                    matches.map(m => '<div class="search-result"><div class="search-result-info"><div class="search-result-title">' + m.title + '</div><div class="search-result-meta">' + m.meta + '</div></div><div class="search-result-odds">' + m.odds + '</div></div>').join('');
+            }
+        });
+    </script>
+</body>
+</html>

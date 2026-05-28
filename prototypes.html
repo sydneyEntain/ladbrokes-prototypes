@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Discovery Prototypes | Ladbrokes Reimagined</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #000000;
+            --bg-card: #111111;
+            --bg-surface: #1a1a1a;
+            --red: #E4002B;
+            --white: #ffffff;
+            --grey-200: #e0e0e0;
+            --grey-400: #999999;
+            --grey-500: #777777;
+            --border: #2a2a2a;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--white);
+            min-height: 100vh;
+            padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            color: var(--grey-400);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .baseline {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--red);
+            border-radius: 4px;
+            padding: 16px;
+            margin-bottom: 28px;
+        }
+        .baseline h3 {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--red);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .baseline p {
+            font-size: 13px;
+            color: var(--grey-400);
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            margin-bottom: 36px;
+        }
+        .proto-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: border-color 0.15s;
+            cursor: pointer;
+        }
+        .proto-card:hover { border-color: var(--red); }
+        .proto-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            background: rgba(228, 0, 43, 0.12);
+            color: var(--red);
+        }
+        .proto-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--white);
+        }
+        .proto-desc {
+            font-size: 12px;
+            color: var(--grey-400);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+        .proto-features {
+            list-style: none;
+            margin-bottom: 14px;
+        }
+        .proto-features li {
+            font-size: 11px;
+            color: var(--grey-500);
+            padding: 3px 0 3px 14px;
+            position: relative;
+        }
+        .proto-features li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: var(--red);
+            font-weight: 700;
+        }
+        .proto-link {
+            display: inline-block;
+            background: var(--red);
+            color: var(--white);
+            padding: 8px 14px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--grey-400);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 14px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 32px;
+            font-size: 12px;
+        }
+        th {
+            text-align: left;
+            padding: 10px 12px;
+            background: var(--bg-card);
+            color: var(--grey-500);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--grey-200);
+        }
+
+        /* Phone Modal Overlay */
+        .phone-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .phone-overlay.open { display: flex; }
+
+        .phone-device {
+            width: 320px;
+            height: 640px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            padding: 14px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6), inset 0 0 0 2px #333;
+            position: relative;
+        }
+        .phone-notch {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 24px;
+            background: #000;
+            border-radius: 0 0 16px 16px;
+            z-index: 10;
+        }
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #000;
+        }
+        .phone-screen iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .phone-close {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .phone-close:hover { border-color: var(--red); color: var(--red); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sports Discovery Prototypes</h1>
+        <p class="subtitle">Three approaches to solving fragmented discovery. Each has a New Bettor and Returning Bettor mode — toggle inside each prototype.</p>
+
+        <div class="baseline">
+            <h3>Current Ladbrokes Issues Addressed</h3>
+            <p>39+ sports in taxonomic navigation, no search tool, dense odds tables, promotions-heavy homepage, no personalisation, no contextual guidance for new users. These prototypes each tackle the core problem: how do you help someone find a relevant bet without requiring them to already know what they're looking for?</p>
+        </div>
+
+        <div class="grid">
+            <div class="proto-card" onclick="openPhone('prototype-a-feed.html')">
+                <div class="proto-tag">Prototype A</div>
+                <div class="proto-title">Feed-First Discovery</div>
+                <div class="proto-desc">Vertical feed — events come to you based on what's live, trending, and relevant. No navigation required.</div>
+                <ul class="proto-features">
+                    <li>Live match cards with inline odds</li>
+                    <li>Social proof (people watching/betting)</li>
+                    <li>Inline explainers for new bettors</li>
+                    <li>Confidence meters</li>
+                    <li>Quick yes/no bet cards</li>
+                </ul>
+                <div class="proto-link">Open →</div>
+            </div>
+
+            <div class="proto-card" onclick="openPhone('prototype-b-intent.html')">
+                <div class="proto-tag">Prototype B</div>
+                <div class="proto-title">Intent-Based Paths</div>
+                <div class="proto-desc">Users choose their mood/intent first, then get filtered content. Maps to how people think, not how data is structured.</div>
+                <ul class="proto-features">
+                    <li>5 clear entry points by intent</li>
+                    <li>"Learn & Bet" path for new users</li>
+                    <li>Step-by-step onboarding</li>
+                    <li>Quick actions for returning users</li>
+                    <li>Personalised suggestions with reasoning</li>
+                </ul>
+                <div class="proto-link">Open →</div>
+            </div>
+
+            <div class="proto-card" onclick="openPhone('prototype-c-context.html')">
+                <div class="proto-tag">Prototype C</div>
+                <div class="proto-title">Smart Context (AI-Driven)</div>
+                <div class="proto-desc">Surfaces the right bets at the right time with clear reasoning. Every suggestion explains WHY it's shown.</div>
+                <ul class="proto-features">
+                    <li>Contextual message header</li>
+                    <li>Reason-first cards</li>
+                    <li>Statistical highlights inline</li>
+                    <li>Jargon-free framing for new users</li>
+                    <li>Value detection for returning bettors</li>
+                </ul>
+                <div class="proto-link">Open →</div>
+            </div>
+        </div>
+
+        <div class="section-title">New Bettor vs Returning Bettor</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Dimension</th>
+                    <th>New Bettor</th>
+                    <th>Returning Bettor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Entry point</td>
+                    <td>Guided discovery, simple questions</td>
+                    <td>Personalised feed based on history</td>
+                </tr>
+                <tr>
+                    <td>Odds display</td>
+                    <td>"£5 → £9.25" outcome-first</td>
+                    <td>Standard decimal odds with market depth</td>
+                </tr>
+                <tr>
+                    <td>Bet complexity</td>
+                    <td>Yes/No binary outcomes only</td>
+                    <td>Full markets, ACCAs, bet builders</td>
+                </tr>
+                <tr>
+                    <td>Education</td>
+                    <td>Inline explainers at point of need</td>
+                    <td>Hidden — available on demand</td>
+                </tr>
+                <tr>
+                    <td>Personalisation</td>
+                    <td>Based on stated preferences</td>
+                    <td>Based on betting history and patterns</td>
+                </tr>
+                <tr>
+                    <td>Cognitive load</td>
+                    <td>Max 2-3 options per card</td>
+                    <td>More density, quick actions, repeat bets</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="section-title">Design Principles</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Principle</th>
+                    <th>Implementation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Reduce cognitive overload</td>
+                    <td>Max 3 options per decision point. Hide complexity behind taps.</td>
+                </tr>
+                <tr>
+                    <td>Context over catalogue</td>
+                    <td>Show WHY something is relevant, not just WHAT is available.</td>
+                </tr>
+                <tr>
+                    <td>Confidence before conversion</td>
+                    <td>Stats, social proof, explainers build confidence to act.</td>
+                </tr>
+                <tr>
+                    <td>Progressive disclosure</td>
+                    <td>Simple layer first, depth on demand.</td>
+                </tr>
+                <tr>
+                    <td>Familiar patterns</td>
+                    <td>Feed, cards — patterns younger audiences use daily.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Phone Modal -->
+    <div class="phone-overlay" id="phoneOverlay">
+        <div class="phone-device">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+                <iframe id="phoneIframe" src=""></iframe>
+            </div>
+        </div>
+        <button class="phone-close" onclick="closePhone()">Close Preview</button>
+    </div>
+
+    <script>
+        function openPhone(url) {
+            document.getElementById('phoneIframe').src = url;
+            document.getElementById('phoneOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closePhone() {
+            document.getElementById('phoneOverlay').classList.remove('open');
+            document.getElementById('phoneIframe').src = '';
+            document.body.style.overflow = '';
+        }
+        document.getElementById('phoneOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closePhone();
+        });
+    </script>
+</body>
+</html>

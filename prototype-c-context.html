@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototype C: Smart Context | Ladbrokes Reimagined</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #000000;
+            --bg-card: #111111;
+            --bg-surface: #1a1a1a;
+            --bg-input: #222222;
+            --red: #E4002B;
+            --white: #ffffff;
+            --grey-100: #f5f5f5;
+            --grey-200: #e0e0e0;
+            --grey-400: #999999;
+            --grey-500: #777777;
+            --grey-600: #555555;
+            --grey-800: #333333;
+            --green: #4caf50;
+            --border: #2a2a2a;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--white);
+            min-height: 100vh;
+            max-width: 430px;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .mode-toggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 2px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px;
+        }
+        .mode-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: var(--grey-400);
+            transition: all 0.2s;
+        }
+        .mode-btn.active { background: var(--red); color: var(--white); }
+
+        .prototype-label {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--red);
+            z-index: 1000;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Search Overlay */
+        .search-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg-primary);
+            z-index: 2000;
+            max-width: 430px;
+            margin: 0 auto;
+            flex-direction: column;
+        }
+        .search-overlay.open { display: flex; }
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .search-input {
+            flex: 1;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: var(--white);
+            outline: none;
+            font-family: inherit;
+        }
+        .search-input::placeholder { color: var(--grey-600); }
+        .search-input:focus { border-color: var(--red); }
+        .search-cancel {
+            font-size: 13px;
+            color: var(--red);
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .search-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .search-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--grey-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        .search-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .search-result:hover { border-color: var(--red); }
+        .search-result-info { flex: 1; }
+        .search-result-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 2px;
+        }
+        .search-result-meta {
+            font-size: 11px;
+            color: var(--grey-500);
+        }
+        .search-result-odds {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--red);
+        }
+        .search-recent {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .search-chip {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--grey-200);
+            cursor: pointer;
+        }
+        .search-chip:hover { border-color: var(--red); }
+
+        /* Header */
+        .header {
+            padding: 50px 16px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--red);
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .ai-message {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+        }
+        .ai-message-text {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--grey-200);
+        }
+        .ai-message-text strong { color: var(--white); }
+
+        /* Guided discovery (new bettor) */
+        .guided {
+            display: none;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        body.new-bettor .guided { display: block; }
+        .guided-question {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 12px;
+        }
+        .guided-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .guided-opt {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--white);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .guided-opt:hover { border-color: var(--red); }
+
+        /* Simple bet cards (new bettor) */
+        .simple-bets {
+            display: none;
+        }
+        body.new-bettor .simple-bets { display: block; }
+        .simple-bet {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .simple-bet-q {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 4px;
+        }
+        .simple-bet-ctx {
+            font-size: 12px;
+            color: var(--grey-400);
+            line-height: 1.4;
+            margin-bottom: 14px;
+        }
+        .simple-bet-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .simple-opt {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .simple-opt:hover { border-color: var(--red); }
+        .simple-opt-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 2px;
+        }
+        .simple-opt-sub {
+            font-size: 11px;
+            color: var(--grey-500);
+            margin-bottom: 6px;
+        }
+        .simple-opt-return {
+            font-size: 12px;
+            color: var(--red);
+            font-weight: 600;
+        }
+
+        /* Performance (returning) */
+        .performance {
+            display: none;
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        body.returning-bettor .performance { display: block; }
+        .perf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .perf-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 12px;
+            text-align: center;
+        }
+        .perf-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--white);
+            margin-bottom: 2px;
+        }
+        .perf-value.green { color: var(--green); }
+        .perf-label {
+            font-size: 9px;
+            color: var(--grey-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Value alert (returning) */
+        .value-alert {
+            display: none;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-card);
+            border-left: 3px solid var(--red);
+            margin: 0;
+        }
+        body.returning-bettor .value-alert { display: block; }
+        .value-alert-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--red);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .value-alert-text {
+            font-size: 12px;
+            color: var(--grey-200);
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        .value-alert-cta {
+            font-size: 12px;
+            color: var(--red);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Context cards */
+        .context-section {
+            padding: 16px;
+        }
+        .section-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--grey-500);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .reason-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        .reason-card:hover { border-color: var(--grey-600); }
+        .reason-why {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .reason-tag {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--grey-400);
+            background: var(--bg-surface);
+            padding: 3px 8px;
+            border-radius: 3px;
+        }
+        .reason-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 3px;
+        }
+        .reason-sub {
+            font-size: 11px;
+            color: var(--grey-500);
+            margin-bottom: 12px;
+        }
+
+        /* Stat bar */
+        .stat-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-surface);
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+        .stat-num {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--white);
+        }
+        .stat-text {
+            font-size: 11px;
+            color: var(--grey-400);
+            line-height: 1.3;
+        }
+
+        .reason-odds {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .r-odd {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--white);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .r-odd:hover { border-color: var(--red); }
+        .reason-more {
+            font-size: 11px;
+            color: var(--grey-500);
+            padding: 8px 0;
+        }
+
+        .spacer { height: 100px; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 20px;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            opacity: 0.5;
+        }
+        .nav-item.active { opacity: 1; }
+        .nav-icon { font-size: 18px; }
+        .nav-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+    </style>
+</head>
+<body class="new-bettor">
+    <div class="prototype-label">Prototype C · Context</div>
+    <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('new')">New</button>
+        <button class="mode-btn" onclick="setMode('returning')">Returning</button>
+    </div>
+
+    <div class="header">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div class="logo">Ladbrokes</div>
+            <div style="width:32px;height:32px;border-radius:4px;background:var(--bg-surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;" onclick="openSearch()">🔍</div>
+        </div>
+        <div class="ai-message">
+            <div class="ai-message-text" id="aiText">
+                Here are <strong>3 bets</strong> happening right now — simple outcomes, quick results. Perfect for getting started.
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Overlay -->
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-header">
+            <input class="search-input" id="searchInput" type="text" placeholder="Search events, teams, players..." autofocus>
+            <span class="search-cancel" onclick="closeSearch()">Cancel</span>
+        </div>
+        <div class="search-body">
+            <div id="searchDefault">
+                <div class="search-section-title">Recent Searches</div>
+                <div class="search-recent">
+                    <div class="search-chip">Arsenal</div>
+                    <div class="search-chip">Champions League</div>
+                    <div class="search-chip">Cheltenham</div>
+                </div>
+                <div class="search-section-title">Popular Right Now</div>
+                <div class="search-result">
+                    <div class="search-result-info">
+                        <div class="search-result-title">Arsenal vs Chelsea</div>
+                        <div class="search-result-meta">Premier League · Live 67'</div>
+                    </div>
+                    <div class="search-result-odds">1.45</div>
+                </div>
+                <div class="search-result">
+                    <div class="search-result-info">
+                        <div class="search-result-title">Djokovic vs Sinner</div>
+                        <div class="search-result-meta">Roland Garros · Semi-Final · Live</div>
+                    </div>
+                    <div class="search-result-odds">1.80</div>
+                </div>
+                <div class="search-result">
+                    <div class="search-result-info">
+                        <div class="search-result-title">Man United vs Liverpool</div>
+                        <div class="search-result-meta">Premier League · Tomorrow 15:00</div>
+                    </div>
+                    <div class="search-result-odds">3.20</div>
+                </div>
+            </div>
+            <div id="searchResults" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- Guided (New) -->
+    <div class="guided">
+        <div class="guided-question">What sport do you enjoy watching?</div>
+        <div class="guided-options">
+            <div class="guided-opt">⚽ Football</div>
+            <div class="guided-opt">🏇 Racing</div>
+            <div class="guided-opt">🎾 Tennis</div>
+            <div class="guided-opt">🏏 Cricket</div>
+            <div class="guided-opt">🥊 Boxing</div>
+            <div class="guided-opt">🏀 Basketball</div>
+        </div>
+    </div>
+
+    <!-- Simple Bets (New) -->
+    <div class="simple-bets">
+        <div class="simple-bet">
+            <div class="simple-bet-q">Will Arsenal win tonight?</div>
+            <div class="simple-bet-ctx">Playing Chelsea at home. Won 8 of last 10 home games. Kick-off in 2 hours.</div>
+            <div class="simple-bet-row">
+                <div class="simple-opt">
+                    <div class="simple-opt-label">Yes</div>
+                    <div class="simple-opt-sub">Arsenal win</div>
+                    <div class="simple-opt-return">£5 → £9.25</div>
+                </div>
+                <div class="simple-opt">
+                    <div class="simple-opt-label">No</div>
+                    <div class="simple-opt-sub">They don't win</div>
+                    <div class="simple-opt-return">£5 → £7.50</div>
+                </div>
+            </div>
+        </div>
+        <div class="simple-bet">
+            <div class="simple-bet-q">Will there be 3+ goals?</div>
+            <div class="simple-bet-ctx">Arsenal vs Chelsea games average 3.2 goals this season. Both teams scoring freely.</div>
+            <div class="simple-bet-row">
+                <div class="simple-opt">
+                    <div class="simple-opt-label">Yes</div>
+                    <div class="simple-opt-sub">3 or more</div>
+                    <div class="simple-opt-return">£5 → £8.50</div>
+                </div>
+                <div class="simple-opt">
+                    <div class="simple-opt-label">No</div>
+                    <div class="simple-opt-sub">Under 3</div>
+                    <div class="simple-opt-return">£5 → £8.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance (Returning) -->
+    <div class="performance">
+        <div class="section-label">This Week</div>
+        <div class="perf-grid">
+            <div class="perf-item">
+                <div class="perf-value green">+£23</div>
+                <div class="perf-label">Profit</div>
+            </div>
+            <div class="perf-item">
+                <div class="perf-value">67%</div>
+                <div class="perf-label">Win Rate</div>
+            </div>
+            <div class="perf-item">
+                <div class="perf-value">8</div>
+                <div class="perf-label">Bets</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Value Alert (Returning) -->
+    <div class="value-alert">
+        <div class="value-alert-title">Value Detected</div>
+        <div class="value-alert-text">You tend to do well on home favourites in evening kick-offs. Arsenal tonight fits that pattern.</div>
+        <div class="value-alert-cta">View Arsenal markets →</div>
+    </div>
+
+    <!-- Context Cards -->
+    <div class="context-section">
+        <div class="section-label">Surfaced for you</div>
+
+        <div class="reason-card">
+            <div class="reason-why">
+                <span class="reason-tag">⏰ Starting in 45 min</span>
+            </div>
+            <div class="reason-title">Arsenal vs Chelsea</div>
+            <div class="reason-sub">Premier League · Emirates Stadium</div>
+            <div class="stat-bar">
+                <div class="stat-num">82%</div>
+                <div class="stat-text">Arsenal home win rate<br>this season</div>
+            </div>
+            <div class="reason-odds">
+                <div class="r-odd">Arsenal 1.85</div>
+                <div class="r-odd">Draw 3.60</div>
+                <div class="r-odd">Chelsea 4.20</div>
+            </div>
+            <div class="reason-more">+142 markets available</div>
+        </div>
+
+        <div class="reason-card">
+            <div class="reason-why">
+                <span class="reason-tag">🔥 3.2k bets in last hour</span>
+            </div>
+            <div class="reason-title">Djokovic vs Sinner</div>
+            <div class="reason-sub">Roland Garros · Semi-Final · Live</div>
+            <div class="reason-odds">
+                <div class="r-odd">Djokovic 1.80</div>
+                <div class="r-odd">Sinner 2.00</div>
+            </div>
+            <div class="reason-more">+24 markets available</div>
+        </div>
+
+        <div class="reason-card">
+            <div class="reason-why">
+                <span class="reason-tag">📈 Statistical edge</span>
+            </div>
+            <div class="reason-title">Over 2.5 Goals: Liverpool vs Man City</div>
+            <div class="reason-sub">Sunday 16:30 · Premier League</div>
+            <div class="stat-bar">
+                <div class="stat-num">87%</div>
+                <div class="stat-text">7 of last 8 meetings<br>had 3+ goals</div>
+            </div>
+            <div class="reason-odds">
+                <div class="r-odd">Over 2.5 @ 1.72</div>
+                <div class="r-odd">Over 3.5 @ 2.50</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <div class="nav-icon">✦</div>
+            <div class="nav-label">For You</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">⚡</div>
+            <div class="nav-label">In-Play</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">My Bets</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">🎁</div>
+            <div class="nav-label">Promos</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">≡</div>
+            <div class="nav-label">Menu</div>
+        </div>
+    </div>
+
+    <script>
+        function setMode(mode) {
+            document.body.className = mode === 'new' ? 'new-bettor' : 'returning-bettor';
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            const ai = document.getElementById('aiText');
+            if (mode === 'returning') {
+                ai.innerHTML = 'Welcome back. You\'re up <strong>£23 this week</strong> with a 67% win rate. I\'ve spotted a value match tonight that fits your pattern.';
+            } else {
+                ai.innerHTML = 'Here are <strong>3 bets</strong> happening right now — simple outcomes, quick results. Perfect for getting started.';
+            }
+        }
+    </script>
+</body>
+</html>
